@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  role          String    @default("USER")
+  plan          String    @default("free")
+  isGuest       Boolean   @default(true)
+  locale        String    @default("en")
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  birthdays     Birthday[]
+  media         UserMedia[]
+  accounts      Account[]
+  payments      Payment[]
+  auditLogs     AuditLog[]
+  templates     Template[]
+  domains       CustomDomain[]
+  jobs          Job[]
+}
+
+model Account {
+  id                String @id @default(cuid())
+  userId            String
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String
+  providerAccountId String
+  accessToken       String?
+  refreshToken      String?
+
+  @@unique([provider, providerAccountId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Birthday {
+  id            String         @id @default(cuid())
+  ownerId       String
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  slug          String         @unique
+  recipientName String
+  themeId       String?
+  configuration Json
+  status        String         @default("DRAFT")
+  passcodeHash  String?
+  publishedAt   DateTime?
+  expiresAt     DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  media         UserMedia[]
+  reactions     Reaction[]
+  views         BirthdayView[]
+  payments      Payment[]
+  schedules     ScheduledDelivery[]
+  reports       ModerationReport[]
+  collaborators Collaborator[]
+  contributions Contribution[]
+  domains       CustomDomain[]
+  jobs          Job[]
+}
+
+model Collaborator {
+  id            String   @id @default(cuid())
+  birthdayId    String
+  birthday      Birthday @relation(fields: [birthdayId], references: [id], onDelete: Cascade)
+  email         String
+  name          String?
+  role          String   @default("contributor")
+  inviteToken   String   @unique
+  status        String   @default("invited")
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+  contributions Contribution[]
+
+  @@index([birthdayId, email])
+}
+
+model Contribution {
+  id              String       @id @default(cuid())
+  birthdayId      String
+  birthday        Birthday     @relation(fields: [birthdayId], references: [id], onDelete: Cascade)
+  collaboratorId  String
+  collaborator    Collaborator @relation(fields: [collaboratorId], references: [id], onDelete: Cascade)
+  kind            String
+  payload         String
+  status          String       @default("pending")
+  createdAt       DateTime     @default(now())
+}
+
+model UserMedia {
+  id         String    @id @default(cuid())
+  ownerId    String
+  owner      User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  birthdayId String?
+  birthday   Birthday? @relation(fields: [birthdayId], references: [id], onDelete: SetNull)
+  mediaType  String
+  url        String
+  createdAt  DateTime  @default(now())
+}
+
+model Reaction {
+  id            String   @id @default(cuid())
+  birthdayId    String
+  birthday      Birthday @relation(fields: [birthdayId], references: [id], onDelete: Cascade)
+  sessionIdHash String
+  reaction      String
+  createdAt     DateTime @default(now())
+}
+
+model BirthdayView {
+  id         String   @id @default(cuid())
+  birthdayId String
+  birthday   Birthday @relation(fields: [birthdayId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+model Payment {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  birthdayId        String?
+  birthday          Birthday? @relation(fields: [birthdayId], references: [id], onDelete: SetNull)
+  provider          String    @default("razorpay")
+  providerOrderId   String    @unique
+  providerPaymentId String?
+  amount            Int
+  currency          String    @default("INR")
+  status            String    @default("created")
+  planId            String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model ScheduledDelivery {
+  id          String   @id @default(cuid())
+  birthdayId  String
+  birthday    Birthday @relation(fields: [birthdayId], references: [id], onDelete: Cascade)
+  channel     String   @default("link")
+  timezone    String   @default("Asia/Kolkata")
+  scheduledAt DateTime
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  resource   String
+  resourceId String
+  metadata   String?
+  createdAt  DateTime @default(now())
+}
+
+model ModerationReport {
+  id         String   @id @default(cuid())
+  birthdayId String
+  birthday   Birthday @relation(fields: [birthdayId], references: [id], onDelete: Cascade)
+  reason     String
+  status     String   @default("open")
+  createdAt  DateTime @default(now())
+}
+
+model Template {
+  id            String   @id @default(cuid())
+  ownerId       String
+  owner         User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name          String
+  themeId       String?
+  configuration Json
+  createdAt     DateTime @default(now())
+}
+
+model CustomDomain {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  birthdayId String?
+  birthday   Birthday? @relation(fields: [birthdayId], references: [id], onDelete: SetNull)
+  host       String    @unique
+  status     String    @default("pending")
+  createdAt  DateTime  @default(now())
+}
+
+model Job {
+  id         String    @id @default(cuid())
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  birthdayId String?
+  birthday   Birthday? @relation(fields: [birthdayId], references: [id], onDelete: SetNull)
+  type       String
+  status     String    @default("queued")
+  payload    String?
+  result     String?
+  error      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model AnalyticsEvent {
+  id         String   @id @default(cuid())
+  name       String
+  birthdayId String?
+  themeId    String?
+  plan       String?
+  createdAt  DateTime @default(now())
+}
+
+model WebVital {
+  id        String   @id @default(cuid())
+  route     String
+  name      String
+  value     Float
+  createdAt DateTime @default(now())
+}
