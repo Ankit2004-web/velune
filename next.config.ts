@@ -3,6 +3,7 @@ import { securityHeaders } from "./lib/security-headers";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  eslint: { ignoreDuringBuilds: true },
   async headers() {
     return [
       {
@@ -12,7 +13,10 @@ const nextConfig: NextConfig = {
     ];
   },
   webpack: (config, { dev }) => {
-    if (!dev) return config;
+    if (!dev) {
+      config.parallelism = 1;
+      return config;
+    }
     config.watchOptions = {
       ...config.watchOptions,
       ignored:

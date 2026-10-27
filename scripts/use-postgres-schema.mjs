@@ -14,3 +14,13 @@ if (next === source) {
   fs.writeFileSync(path, next);
   console.log("Prisma schema now uses postgresql.");
 }
+
+const lockPath = "prisma/migrations/migration_lock.toml";
+if (fs.existsSync(lockPath)) {
+  const lock = fs.readFileSync(lockPath, "utf8");
+  const updated = lock.replace(/provider\s*=\s*"sqlite"/, 'provider = "postgresql"');
+  if (updated !== lock) {
+    fs.writeFileSync(lockPath, updated);
+    console.log("Migration lock now uses postgresql.");
+  }
+}

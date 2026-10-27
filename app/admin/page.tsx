@@ -4,6 +4,8 @@ import { Card } from "@/components/ui/card";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 const tiles = [
   ["Themes", "/admin/themes"],
   ["Payments", "/admin/payments"],
