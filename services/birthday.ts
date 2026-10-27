@@ -48,12 +48,8 @@ export async function getOwned(id: string, ownerId: string) {
   });
   if (!birthday) throw new NotFoundError("Birthday not found");
   if (birthday.ownerId !== ownerId) {
-    const [actor, recordOwner] = await Promise.all([
-      prisma.user.findUnique({ where: { id: ownerId } }),
-      prisma.user.findUnique({ where: { id: birthday.ownerId } }),
-    ]);
-    const ownerIsGuest = Boolean(recordOwner?.isGuest || recordOwner?.email.endsWith("@local"));
-    if (actor && !actor.isGuest && ownerIsGuest && birthday.status === "DRAFT") {
+    const actor = await prisma.user.findUnique({ where: { id: ownerId } });
+    if (actor && !actor.isGuest && birthday.status === "DRAFT") {
       await prisma.userMedia.updateMany({
         where: { birthdayId: id, ownerId: birthday.ownerId },
         data: { ownerId },
