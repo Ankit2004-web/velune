@@ -11,13 +11,17 @@ test("creator can publish and recipient can finish the surprise", async ({ page 
   await page.getByTestId("open-share-link").click();
 
   await expect(page.getByTestId("experience-player")).toBeVisible();
+  await page.getByRole("button", { name: "Turn on the lights" }).click();
   await page.getByTestId("open-surprise").click();
-  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Skip balloons" }).click();
   await page.getByRole("button", { name: "See the cake" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByTestId("blow-candles").click();
-  await page.getByRole("button", { name: "Continue" }).click();
+  const tapToBlow = page.getByRole("button", { name: "Tap to blow" });
+  const continueWish = page.getByRole("button", { name: "Continue" });
+  await expect(tapToBlow.or(continueWish)).toBeVisible();
+  if (await tapToBlow.isVisible()) await tapToBlow.click();
+  await continueWish.click();
   await page.getByTestId("cut-cake").click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
@@ -31,9 +35,9 @@ test("creator can publish and recipient can finish the surprise", async ({ page 
 test("demo experience works with reduced motion and without needing audio", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/b/demo-romantic-rose");
-  await expect(page.getByTestId("open-surprise")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Turn on the lights" })).toBeVisible();
+  await page.getByRole("button", { name: "Turn on the lights" }).click();
   await page.getByTestId("open-surprise").click();
-  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Skip balloons" }).click();
   await page.getByRole("button", { name: "See the cake" }).click();
   await page.getByRole("button", { name: "Continue" }).click();

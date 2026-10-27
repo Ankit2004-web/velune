@@ -30,6 +30,10 @@ describe("theme packs", () => {
 describe("catalogs", () => {
   it("validates cakes, party assets, and music licenses", () => {
     cakeCatalog.forEach((item) => cakeCatalogItemSchema.parse(item));
+    expect(cakeCatalog).toHaveLength(15);
+    expect(new Set(cakeCatalog.map((item) => item.name)).size).toBe(15);
+    expect(new Set(cakeCatalog.map((item) => item.description)).size).toBe(15);
+    expect(cakeCatalog.every((item) => item.image.startsWith("/cakes/") && item.anime.startsWith("/cakes/anime/") && item.alt.length > 0)).toBe(true);
     partyCatalog.forEach((item) => partyAssetSchema.parse(item));
     musicCatalog.forEach((item) => musicTrackSchema.parse(item));
     expect(musicCatalog.every((track) => track.license.kind === "original")).toBe(true);

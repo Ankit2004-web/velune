@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 
 export default function ExpiredPage() {
   return (
-    <PageShell>
+    <PageShell tone="night">
       <EmptyState
         title="This surprise has expired"
         body="The creator set an expiry date that has already passed. Ask them for a new link if the celebration should stay open."

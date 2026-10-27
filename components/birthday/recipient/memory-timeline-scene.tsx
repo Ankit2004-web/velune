@@ -39,7 +39,7 @@ export function MemoryTimelineScene({
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[#e7b6d8]/30 bg-[#160a30] pb-[env(safe-area-inset-bottom)] shadow-[inset_0_0_0_1px_rgba(232,85,140,0.16),0_0_36px_rgba(91,50,196,0.28)] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px]">
+    <div className="relative z-10 flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--theme-accent)_35%,transparent)] bg-transparent pb-[env(safe-area-inset-bottom)] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px]">
       <MemoryAtmosphere reduced={reduced} />
       <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-4 py-6 text-center sm:py-8">
         <div className="flex items-center gap-3 text-[#D7A23B]" aria-hidden="true">
@@ -49,10 +49,8 @@ export function MemoryTimelineScene({
           </svg>
           <span className="h-px w-10 bg-[#D7A23B]/70" />
         </div>
-        <h2 className="mt-3 font-display text-4xl leading-tight text-[#F7F4FF] sm:text-6xl lg:text-7xl">Memory timeline</h2>
-        <p className="mt-3 max-w-xl font-sans text-base leading-7 text-[#F1ECFC]/80 sm:text-lg">
-          A little collection of moments that became our story.
-        </p>
+        <h2 className="mt-3 font-display text-4xl leading-tight text-[var(--theme-text)] sm:text-6xl">Some moments are worth keeping forever.</h2>
+        <p className="mt-3 max-w-xl font-sans text-base italic leading-7 text-[#F8DCE8] sm:text-lg">The photos they chose to keep.</p>
 
         {memories.length === 0 ? (
           <p className="mt-10 max-w-md font-sans text-sm leading-6 text-[#F1ECFC]/80">No photos were added, but the letter is next.</p>

@@ -1,3 +1,4 @@
+import { birthdayUnlockAt } from "@/lib/birthday-unlock";
 import { getDemoConfig } from "@/lib/demo-birthday";
 import { prisma } from "@/lib/db";
 import { sanitizePublicConfig } from "@/lib/sanitize";
@@ -37,12 +38,14 @@ export async function loadPublicBirthday(slug: string): Promise<PublicBirthdaySt
   });
   if (!existing) return null;
 
-  await processDueFor(existing.id);
-  const birthday = await prisma.birthday.findUnique({
-    where: { slug },
-    include: { schedules: { orderBy: { scheduledAt: "desc" }, take: 1 } },
-  });
-  if (!birthday) return null;
+  let birthday = existing;
+  if (existing.status === "SCHEDULED" && (await processDueFor(existing.id)) > 0) {
+    const refreshed = await prisma.birthday.findUnique({
+      where: { slug },
+      include: { schedules: { orderBy: { scheduledAt: "desc" }, take: 1 } },
+    });
+    if (refreshed) birthday = refreshed;
+  }
 
   if (isExpired(birthday.expiresAt)) {
     return {
@@ -68,6 +71,20 @@ export async function loadPublicBirthday(slug: string): Promise<PublicBirthdaySt
   }
 
   if (birthday.status !== "PUBLISHED") return null;
+
+  const published = parseConfig(birthday.configuration);
+  const opensAt = birthdayUnlockAt(published.recipient.birthDate, published.schedule.timezone);
+  if (opensAt) {
+    return {
+      locked: false,
+      countdown: true,
+      expired: false,
+      slug,
+      recipientName: birthday.recipientName,
+      themeId: birthday.themeId,
+      unlocksAt: opensAt.toISOString(),
+    };
+  }
 
   if (birthday.passcodeHash) {
     return {

@@ -60,7 +60,7 @@ const petals = [
 export function MemoryAtmosphere({ reduced }: { reduced: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(232,85,140,0.28),transparent_42%),radial-gradient(ellipse_at_80%_0%,rgba(215,162,59,0.16),transparent_32%),linear-gradient(180deg,#3a1868_0%,#1a0b36_46%,#120818_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,color-mix(in_srgb,var(--theme-primary)_16%,transparent),transparent_44%)]" />
       <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(232,85,140,0.12),transparent_55%)] ${reduced ? "" : "memory-haze"}`} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_46%,rgba(8,4,18,0.55)_100%)]" />
 

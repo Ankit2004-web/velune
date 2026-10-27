@@ -10,7 +10,7 @@ const dictionary = {
     signIn: "Sign in",
     signOut: "Sign out",
     dashboard: "Dashboard",
-    openSurprise: "Open my surprise",
+    openSurprise: "Open your surprise",
     skip: "Skip",
     continue: "Continue",
     offline: "You are offline. The studio shell still loads; private birthdays stay on the network.",

@@ -62,7 +62,7 @@ const motes = [
 export function CakeAtmosphere({ reduced, celebrate }: { reduced: boolean; celebrate: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(232,85,140,0.28),transparent_46%),radial-gradient(ellipse_at_top,rgba(91,50,196,0.4),transparent_52%),linear-gradient(180deg,#2a1460,#140826_72%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--theme-primary)_16%,transparent),transparent_48%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_48%,rgba(8,4,18,0.55)_100%)]" />
       <span className="absolute left-[8%] top-[28%] h-24 w-24 rounded-full bg-[#E8558C]/25 blur-2xl" />
       <span className="absolute right-[10%] top-[22%] h-20 w-20 rounded-full bg-[#d7a23b]/20 blur-2xl" />

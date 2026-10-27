@@ -2,27 +2,36 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BirthdayCake } from "@/components/birthday/recipient/birthday-cake";
-import { CakeAtmosphere } from "@/components/birthday/recipient/cake-atmosphere";
+import { BirthdayStageFrame, stageBodyStyle, stageHeadingStyle, stagePrimaryButton, stageQuietButton } from "@/components/birthday/recipient/birthday-stage-frame";
+import { BirthdayBanner } from "@/components/birthday/recipient/birthday-banner";
+import { DessertTable } from "@/components/birthday/recipient/cake-stand";
 import { CakeKnife } from "@/components/birthday/recipient/cake-knife";
 import { CakeSlice } from "@/components/birthday/recipient/cake-slice";
+import { ChosenCake } from "@/components/birthday/recipient/chosen-cake";
 import { VeluneSignature } from "@/components/birthday/recipient/velune-signature";
+import { findCatalogCake } from "@/config/cakes/catalog";
+import type { CakeConfig } from "@/lib/validation/cake";
 
 const CUT_MS = 980;
 
 export function CutCakeScene({
+  cake,
   reduced,
   onCut,
   onAdvance,
 }: {
+  cake?: CakeConfig;
   reduced: boolean;
   onCut: () => void;
   onAdvance: () => void;
 }) {
   const [phase, setPhase] = useState<"ready" | "cutting" | "cut">("ready");
+  const [opened, setOpened] = useState(false);
   const timers = useRef<number[]>([]);
   const locked = useRef(false);
   const advancing = useRef(false);
   const cut = phase === "cut";
+  const catalog = cake ? findCatalogCake(cake) : undefined;
 
   useEffect(() => {
     const pending = timers.current;
@@ -36,10 +45,12 @@ export function CutCakeScene({
     locked.current = true;
     onCut();
     if (reduced) {
+      setOpened(true);
       setPhase("cut");
       return;
     }
     setPhase("cutting");
+    timers.current.push(window.setTimeout(() => setOpened(true), 420));
     timers.current.push(window.setTimeout(() => setPhase("cut"), CUT_MS));
   }
 
@@ -50,69 +61,71 @@ export function CutCakeScene({
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[#e7b6d8]/30 bg-[#160a30] pb-[env(safe-area-inset-bottom)] shadow-[inset_0_0_0_1px_rgba(232,85,140,0.16),0_0_36px_rgba(91,50,196,0.28)] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px]">
-      <CakeAtmosphere reduced={reduced} celebrate={cut && !reduced} />
-
-      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 py-5 text-center">
-        <h2 className="font-display text-4xl text-[#F7F4FF] sm:text-6xl">Cut the cake</h2>
-        <div className="mt-3 flex items-center gap-3 text-[#D7A23B]" aria-hidden="true">
-          <span className="h-px w-10 bg-[#D7A23B]/70" />
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5">
-            <path d="M12 1 L13.6 9.2 L22 12 L13.6 14.8 L12 23 L10.4 14.8 L2 12 L10.4 9.2 Z" fill="currentColor" />
-          </svg>
-          <span className="h-px w-10 bg-[#D7A23B]/70" />
+    <BirthdayStageFrame
+      reduced={reduced}
+      onPointerDown={(event) => {
+        if (phase !== "ready") return;
+        event.currentTarget.dataset.cutY = String(event.clientY);
+      }}
+      onPointerUp={(event) => {
+        const start = Number(event.currentTarget.dataset.cutY);
+        if (!start || phase !== "ready") return;
+        if (event.clientY - start > 72) cutCake();
+      }}
+      heading={
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-[#fff6ea]" style={stageBodyStyle}>
+            Cake time
+          </p>
+          <h2 className="text-balance font-display text-[1.7rem] leading-none text-[var(--theme-text)] sm:text-4xl" style={stageHeadingStyle}>
+            Make the first cut
+          </h2>
         </div>
-
-        <div className="relative mt-2 h-[19rem] w-full sm:h-[25rem] lg:h-[29rem]">
-          <span
-            className={`pointer-events-none absolute left-1/2 top-[18%] h-40 w-64 -translate-x-1/2 rounded-full bg-[#E8558C]/35 blur-3xl ${cut && !reduced ? "cake-glow" : ""}`}
-          />
-          <div className="pointer-events-none absolute bottom-[8%] left-1/2 h-8 w-[70%] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(ellipse_at_center,rgba(215,162,59,0.38),rgba(43,21,89,0.15)_46%,transparent_72%)]" />
-          <BirthdayCake cut={cut} cutting={phase === "cutting" && !reduced} />
-          {cut ? <CakeSlice reduced={reduced} /> : null}
-          <CakeKnife cutting={phase !== "ready" && !reduced} disabled={phase !== "ready"} onCut={cutCake} />
-        </div>
-
-        <p className="mt-2 max-w-xl font-sans text-sm leading-6 text-[#F1ECFC]/80 sm:text-lg" aria-live="polite">
-          {cut ? (
-            <span className="font-display text-2xl text-[#F7F4FF] sm:text-3xl">A slice of happiness, just for you.</span>
-          ) : (
-            "Make a little cut and share a little happiness."
-          )}
-        </p>
-
-        <div className="mt-5 flex w-full max-w-xl flex-col items-center justify-center gap-3 sm:flex-row">
-          {cut ? (
-            <button
-              type="button"
-              className="inline-flex h-14 min-h-11 w-full max-w-[22rem] items-center justify-center rounded-full bg-gradient-to-r from-[#f06a9a] to-[#d63d78] px-6 text-base font-semibold text-white shadow-[0_16px_30px_-14px_rgba(232,85,140,0.95)] transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1ECFC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2B1559] active:translate-y-px"
-              onClick={advance}
-            >
-              Continue →
-            </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                data-testid="cut-cake"
-                disabled={phase !== "ready"}
-                className="inline-flex h-14 min-h-11 w-full max-w-[22rem] items-center justify-center rounded-full bg-gradient-to-r from-[#f3a0c2] to-[#E8558C] px-6 text-base font-semibold text-white shadow-[0_16px_30px_-14px_rgba(232,85,140,0.95)] transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1ECFC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2B1559] active:translate-y-px disabled:translate-y-0 disabled:opacity-70"
-                onClick={cutCake}
-              >
-                Cut the cake
+      }
+      dock={
+        <>
+          <p className="stage-copy mx-auto flex min-h-12 max-w-xl items-center justify-center text-center font-sans text-sm leading-6 text-[#fff6ea] sm:text-base" style={stageBodyStyle} aria-live="polite">
+            {cut ? "You did it. The sweetest slice is yours." : "Swipe down across the cake, or press the knife."}
+          </p>
+          <div className="stage-actions mx-auto mt-3 flex min-h-14 w-full max-w-xl flex-col items-center justify-center gap-3 sm:flex-row">
+            {cut ? (
+              <button type="button" className={stagePrimaryButton} onClick={advance}>
+                Continue →
               </button>
-              <button
-                type="button"
-                className="inline-flex h-14 min-h-11 w-full max-w-[8.5rem] items-center justify-center rounded-full bg-[#F1ECFC] px-6 text-base font-semibold text-[#2B1559] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1ECFC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2B1559] active:translate-y-px sm:w-auto"
-                onClick={advance}
-              >
-                Skip
-              </button>
-            </>
-          )}
-        </div>
+            ) : (
+              <>
+                <button type="button" data-testid="cut-cake" disabled={phase !== "ready"} className={stagePrimaryButton} onClick={cutCake}>
+                  Cut the cake
+                </button>
+                <button type="button" className={stageQuietButton} onClick={advance}>
+                  Skip
+                </button>
+              </>
+            )}
+          </div>
+          <VeluneSignature className="stage-signature relative mb-0 mt-2 text-[#fff6ea]/80 sm:mt-3" />
+        </>
+      }
+    >
+      <div className="cake-cluster cake-cluster-cut">
+      <div className="cake-group cake-group-cut">
+      <BirthdayBanner className="cake-banner-cut absolute left-1/2 top-[2%] z-[1] -translate-x-1/2 -translate-y-[70%]" />
+      <DessertTable className="cake-support cake-support-cut" />
+      <div className="cake-contact cake-contact-cut" aria-hidden="true" />
+      <div className="relative z-10 mx-auto aspect-square w-[61%]">
+        {catalog ? (
+          <ChosenCake framed image={catalog.anime} alt={catalog.alt} cut={opened || cut} cutting={phase === "cutting" && !reduced} reduced={reduced} />
+        ) : (
+          <>
+            <BirthdayCake cut={cut} cutting={phase === "cutting" && !reduced} />
+            {cut ? <CakeSlice reduced={reduced} /> : null}
+          </>
+        )}
+        {cut && !reduced ? <span className="cake-glow pointer-events-none absolute left-1/2 top-[30%] h-24 w-24 -translate-x-1/2 rounded-full bg-[var(--theme-accent)]/30 blur-2xl" /> : null}
       </div>
-      <VeluneSignature className="relative z-10 mb-4 mt-0" />
-    </div>
+      <CakeKnife cutting={phase !== "ready" && !reduced} disabled={phase !== "ready"} onCut={cutCake} />
+      </div>
+      </div>
+    </BirthdayStageFrame>
   );
 }

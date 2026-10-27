@@ -7,6 +7,6 @@ export const wizardSteps = [
   { id: "audio", label: "Audio", href: "/create?step=audio" },
   { id: "interactions", label: "Surprises", href: "/create?step=interactions" },
   { id: "privacy", label: "Privacy", href: "/create?step=privacy" },
+  { id: "preview", label: "Preview & pay", href: "/create?step=preview" },
   { id: "delivery", label: "Delivery", href: "/create?step=delivery" },
-  { id: "preview", label: "Preview & pay", href: "/create/preview" },
 ] as const;

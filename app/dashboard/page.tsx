@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/layout/page-shell";
+import { PageIntro } from "@/components/marketing/page-intro";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -33,62 +34,61 @@ export default function DashboardPage() {
   const plan = getPlan(session?.plan ?? "free");
 
   return (
-    <PageShell>
+    <PageShell tone="night">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-4xl text-violet-900">Dashboard</h1>
-          <p className="mt-2 text-[#5C5670]">
-            {session?.isGuest
+        <PageIntro
+          eyebrow="Studio"
+          title="Dashboard"
+          tone="night"
+          body={
+            session?.isGuest
               ? "You are on a guest session. Sign in to keep drafts across devices."
-              : `Signed in${session?.email ? ` as ${session.email}` : ""}.`}
-          </p>
-        </div>
+              : `Signed in${session?.email ? ` as ${session.email}` : ""}.`
+          }
+        />
         <div className="flex gap-3">
           {session?.isGuest ? (
-            <Link href="/login" className="text-sm font-semibold text-primary">
+            <Link href="/login" className="text-sm font-semibold text-[#F58AB8]">
               Sign in
             </Link>
           ) : null}
-          <Link href="/pricing" className="text-sm font-semibold text-primary">
+          <Link href="/pricing" className="text-sm font-semibold text-[#F58AB8]">
             {plan.id === "free" ? "Upgrade" : "Manage plan"}
           </Link>
         </div>
       </div>
 
-      <Card className="mt-6 flex flex-wrap items-center justify-between gap-3">
+      <Card className="studio-card mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-violet-900 text-white">
         <div>
-          <p className="text-sm text-[#6B6280]">Current plan</p>
-          <p className="font-display text-2xl text-violet-900">{plan.name}</p>
+          <p className="text-sm text-lavender">Current plan</p>
+          <p className="font-display text-3xl text-white">{plan.name}</p>
         </div>
-        <p className="text-sm text-[#5C5670]">
+        <p className="text-sm text-lavender">
           {plan.photos} photos · {formatPlanPrice(plan.id)} · {plan.scheduling ? "scheduling on" : "no scheduling"}
         </p>
       </Card>
 
       {funnel ? (
-        <div className="mt-6 grid gap-4 md:grid-cols-4">
-          <Card>
-            <p className="text-sm text-[#6B6280]">Created</p>
-            <p className="font-display text-3xl">{funnel.created}</p>
-          </Card>
-          <Card>
-            <p className="text-sm text-[#6B6280]">Published</p>
-            <p className="font-display text-3xl">{funnel.published}</p>
-          </Card>
-          <Card>
-            <p className="text-sm text-[#6B6280]">Views</p>
-            <p className="font-display text-3xl">{funnel.viewed}</p>
-          </Card>
-          <Card>
-            <p className="text-sm text-[#6B6280]">Reactions</p>
-            <p className="font-display text-3xl">{funnel.reacted}</p>
-          </Card>
+        <div className="mt-5 grid gap-4 md:grid-cols-4">
+          {(
+            [
+              ["Created", funnel.created],
+              ["Published", funnel.published],
+              ["Views", funnel.viewed],
+              ["Reactions", funnel.reacted],
+            ] as const
+          ).map(([label, value]) => (
+            <Card key={label} className="studio-card rounded-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B6280]">{label}</p>
+              <p className="mt-2 font-display text-4xl text-violet-900">{value}</p>
+            </Card>
+          ))}
         </div>
       ) : null}
 
       {templates.length > 0 ? (
         <div className="mt-8">
-          <h2 className="font-display text-2xl text-violet-900">Templates</h2>
+          <h2 className="font-display text-2xl text-[#FFF1D4]">Templates</h2>
           <div className="mt-3 grid gap-3">
             {templates.map((template) => (
               <Card key={template.id} className="flex items-center justify-between gap-3">
@@ -112,7 +112,7 @@ export default function DashboardPage() {
 
       <div className="mt-8 grid gap-4">
         {birthdays.map((item) => (
-          <Card key={item.id} className="flex flex-wrap items-center justify-between gap-3">
+          <Card key={item.id} className="studio-card flex flex-wrap items-center justify-between gap-3 rounded-2xl">
             <div>
               <h2 className="font-semibold">{item.recipientName || "Untitled"}</h2>
               <p className="text-sm text-[#6B6280]">

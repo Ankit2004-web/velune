@@ -11,59 +11,90 @@ export function VelvetGift({
 }) {
   const moving = phase === "opening" && !reduced;
   const settled = phase === "open" || (reduced && phase !== "sealed");
-  const tilt = index % 2 === 0 ? "-2.2deg" : "2.4deg";
-  const lift = index % 3 === 0 ? "-12px" : "-8px";
+  const tilt = index % 2 === 0 ? "-1.6deg" : "1.8deg";
+  const lift = index % 2 === 0 ? "-8px" : "-11px";
+  const stars = index % 2 === 1;
 
   return (
     <div
-      className={`relative mx-auto h-56 w-36 sm:h-64 sm:w-44 ${phase === "sealed" && !reduced ? "unwrap-float" : ""}`}
-      style={{ ["--tilt" as string]: tilt, ["--lift" as string]: lift, animationDelay: `${index * 0.45}s` }}
+      className={`gift-hover-lift relative mx-auto h-60 w-40 sm:h-72 sm:w-48 ${phase === "sealed" && !reduced ? "unwrap-float" : ""}`}
+      style={{ ["--tilt" as string]: tilt, ["--lift" as string]: lift, animationDelay: `${index * 0.4}s` }}
       aria-hidden="true"
     >
-      <span className="absolute inset-x-6 bottom-1 h-4 rounded-full bg-black/45 blur-md" />
+      <span className="pointer-events-none absolute inset-x-4 top-8 h-24 rounded-full bg-[color-mix(in_srgb,var(--theme-primary,#F04D96)_32%,transparent)] blur-2xl" />
+      <span className="absolute inset-x-6 bottom-2 h-4 rounded-full bg-black/40 blur-md" />
       {phase !== "sealed" ? (
-        <span className={`absolute inset-x-7 top-10 h-14 rounded-full bg-[#fff1c4]/55 blur-xl ${reduced ? "" : "unwrap-glow"}`} />
+        <span className={`absolute inset-x-8 top-16 h-16 rounded-full bg-[color-mix(in_srgb,var(--theme-accent,#F0C36A)_55%,white)] blur-xl ${reduced ? "opacity-80" : "unwrap-glow"}`} />
       ) : null}
-      <div className="absolute inset-x-1 bottom-1 top-24 [perspective:640px]">
+      {phase !== "sealed" && !reduced
+        ? [0, 1, 2, 3].map((spark) => (
+            <span
+              key={spark}
+              className="unwrap-spark pointer-events-none absolute top-16 h-2 w-2 rounded-full bg-[#FFF4EE]"
+              style={{ left: `${28 + spark * 14}%`, animationDelay: `${spark * 90}ms` }}
+            />
+          ))
+        : null}
+
+      <div className="absolute inset-x-3 bottom-3 top-16 [perspective:800px]">
         <div
-          className="absolute inset-0 overflow-hidden rounded-b-[20px] rounded-t-md shadow-[0_24px_32px_-18px_rgba(8,4,18,0.9)]"
+          className="absolute inset-0 overflow-hidden rounded-b-[22px] rounded-t-[8px] shadow-[0_22px_28px_-16px_rgba(8,4,18,0.85)]"
           style={{
-            background:
-              "linear-gradient(180deg, color-mix(in srgb, var(--theme-secondary, #5B32C4) 42%, white) 0%, var(--theme-secondary, #5B32C4) 18%, var(--theme-bg, #2B1559) 100%)",
+            background: stars
+              ? "linear-gradient(165deg, color-mix(in srgb, var(--theme-secondary, #57236E) 36%, white), var(--theme-secondary, #57236E) 22%, color-mix(in srgb, var(--theme-bg, #180B2C) 72%, var(--theme-secondary, #35145D)))"
+              : "linear-gradient(180deg, color-mix(in srgb, var(--theme-secondary, #57236E) 42%, white), var(--theme-secondary, #57236E) 16%, color-mix(in srgb, var(--theme-bg, #180B2C) 64%, var(--theme-secondary, #35145D)))",
           }}
         >
           <span
-            className={`unwrap-ribbon absolute inset-y-0 w-3.5 ${moving ? "unwrap-ribbon-loose" : ""} ${settled ? "unwrap-ribbon-still" : ""}`}
+            className="absolute inset-0 opacity-40"
+            style={{
+              background: stars
+                ? "radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--theme-accent, #F0C36A) 70%, white) 0 1.5px, transparent 2px) 0 0 / 18px 18px"
+                : "radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--theme-primary, #F04D96) 55%, white) 0 1.5px, transparent 2.2px) 0 0 / 16px 16px",
+            }}
+          />
+          <span className="absolute inset-x-0 top-0 h-2 bg-white/25" />
+          <span
+            className={`unwrap-ribbon absolute inset-y-0 w-4 ${moving ? "unwrap-ribbon-loose" : ""} ${settled ? "unwrap-ribbon-still" : ""}`}
             style={{
               background:
-                "linear-gradient(180deg, color-mix(in srgb, var(--theme-accent, #D7A23B) 35%, white), var(--theme-accent, #D7A23B))",
+                "linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, #F0C36A) 28%, white), var(--theme-accent, #F0C36A) 46%, color-mix(in srgb, var(--theme-accent, #F0C36A) 55%, #8a5a12))",
             }}
           />
           <span
-            className="absolute inset-x-0 top-[46%] h-3.5 -translate-y-1/2"
+            className="absolute inset-x-0 top-[42%] h-4 -translate-y-1/2"
             style={{
               background:
-                "linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, #D7A23B) 35%, white), var(--theme-accent, #D7A23B))",
+                "linear-gradient(180deg, color-mix(in srgb, var(--theme-accent, #F0C36A) 30%, white), var(--theme-accent, #F0C36A))",
             }}
           />
-          <span className="absolute inset-x-0 top-0 h-2 bg-white/20" />
+          <svg viewBox="0 0 24 24" className={`gift-charm absolute left-1/2 top-[52%] w-5 -translate-x-1/2 ${reduced ? "" : "gift-charm-sway"}`}>
+            <path
+              d="M12 20s-6-3.8-6-8.1C6 9 7.6 7.6 9.3 7.6c1 0 1.9.5 2.7 1.6.8-1.1 1.7-1.6 2.7-1.6C16.4 7.6 18 9 18 11.9 18 16.2 12 20 12 20z"
+              fill={stars ? "var(--theme-accent, #F0C36A)" : "var(--theme-primary, #F04D96)"}
+            />
+          </svg>
         </div>
+
         <div
-          className={`unwrap-lid absolute -inset-x-1 -top-10 z-20 h-14 rounded-t-[16px] shadow-[0_10px_16px_-12px_rgba(0,0,0,0.65)] ${moving ? "unwrap-lid-open" : ""} ${settled ? "unwrap-lid-still" : ""}`}
+          className={`unwrap-lid absolute -inset-x-2 -top-11 z-20 h-14 rounded-t-[18px] rounded-b-[6px] shadow-[0_12px_16px_-12px_rgba(0,0,0,0.7)] ${moving ? "unwrap-lid-open" : ""} ${settled ? "unwrap-lid-still" : ""}`}
           style={{
             background:
-              "linear-gradient(180deg, color-mix(in srgb, var(--theme-primary, #E8558C) 38%, white), var(--theme-primary, #E8558C))",
+              "linear-gradient(180deg, color-mix(in srgb, var(--theme-primary, #F04D96) 28%, white), var(--theme-primary, #F04D96) 62%, color-mix(in srgb, var(--theme-primary, #F04D96) 70%, #6b2048))",
           }}
         >
-          <span className="absolute inset-x-0 top-0 h-2 rounded-t-[16px] bg-white/35" />
-          <span className="absolute inset-y-0 left-1/2 w-3.5 -translate-x-1/2" style={{ background: "var(--theme-accent, #D7A23B)" }} />
-          <svg viewBox="0 0 80 48" className="absolute -top-7 left-1/2 w-16 -translate-x-1/2 sm:w-[4.6rem]">
-            <path d="M40 30 C28 30 12 18 12 10 C12 3 22 1 29 8 C33 13 36 22 40 30Z" fill="var(--theme-accent, #D7A23B)" />
-            <path d="M40 30 C52 30 68 18 68 10 C68 3 58 1 51 8 C47 13 44 22 40 30Z" fill="color-mix(in srgb, var(--theme-accent, #D7A23B) 72%, white)" />
-            <path d="M40 30 C34 36 30 42 28 46" fill="none" stroke="var(--theme-accent, #D7A23B)" strokeWidth="3" strokeLinecap="round" />
-            <path d="M40 30 C46 36 50 42 52 46" fill="none" stroke="color-mix(in srgb, var(--theme-accent, #D7A23B) 72%, white)" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="40" cy="30" r="5.5" fill="var(--theme-accent, #D7A23B)" />
-            <circle cx="40" cy="30" r="2.2" fill="#fff6d4" />
+          <span className="absolute inset-x-2 top-0 h-2 rounded-t-[16px] bg-white/40" />
+          <span
+            className="absolute inset-y-0 left-1/2 w-4 -translate-x-1/2"
+            style={{ background: "linear-gradient(90deg, #fff6dd, var(--theme-accent, #F0C36A), #c4923e)" }}
+          />
+          <svg viewBox="0 0 120 70" className={`absolute -top-9 left-1/2 w-24 -translate-x-1/2 sm:w-28 ${reduced ? "" : "unwrap-bow"}`}>
+            <path d="M60 38 C42 38 16 22 16 12 C16 4 30 2 40 12 C48 20 54 32 60 38Z" fill="var(--theme-primary, #F04D96)" />
+            <path d="M60 38 C78 38 104 22 104 12 C104 4 90 2 80 12 C72 20 66 32 60 38Z" fill="color-mix(in srgb, var(--theme-primary, #F04D96) 78%, white)" />
+            <path d="M60 38 C50 48 44 58 40 66" fill="none" stroke="var(--theme-accent, #F0C36A)" strokeWidth="5" strokeLinecap="round" />
+            <path d="M60 38 C70 48 76 58 80 66" fill="none" stroke="color-mix(in srgb, var(--theme-accent, #F0C36A) 75%, white)" strokeWidth="5" strokeLinecap="round" />
+            <circle cx="60" cy="38" r="8" fill="var(--theme-accent, #F0C36A)" />
+            <circle cx="60" cy="38" r="3.2" fill="#FFF4EE" />
           </svg>
         </div>
       </div>

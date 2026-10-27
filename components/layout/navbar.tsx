@@ -20,7 +20,7 @@ const publicLinks = [
   { href: "/pricing", label: "Pricing" },
 ];
 
-export function Navbar({ variant = "default" }: { variant?: "default" | "public" }) {
+export function Navbar({ variant = "default", tone = "paper" }: { variant?: "default" | "public"; tone?: "paper" | "night" }) {
   const [user, setUser] = useState<SessionDto | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -28,6 +28,16 @@ export function Navbar({ variant = "default" }: { variant?: "default" | "public"
     void api.getSession().then((result) => setUser(result.user)).catch(() => undefined);
   }, []);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const night = tone === "night";
   const signedIn = Boolean(user && !user.isGuest);
   const links =
     variant === "public"
@@ -40,17 +50,17 @@ export function Navbar({ variant = "default" }: { variant?: "default" | "public"
   return (
     <header
       className={
-        variant === "public"
-          ? "sticky top-0 z-40 h-[72px] border-b border-[#E7E0EF]/80 bg-[#FCFAF7]/78 backdrop-blur-md"
-          : "sticky top-0 z-40 border-b border-white/50 bg-white/80 backdrop-blur"
+        night
+          ? "sticky top-0 z-40 border-b border-white/10 bg-[#10091F]/80 backdrop-blur-md"
+          : "sticky top-0 z-40 border-b border-[#E7E0EF]/80 bg-[#FCFAF7]/78 backdrop-blur-md"
       }
     >
       <nav
         aria-label="Primary"
         className={
           variant === "public"
-            ? "mx-auto flex h-full max-w-[1220px] items-center justify-between px-6 sm:px-10 lg:px-12"
-            : "mx-auto flex max-w-6xl items-center justify-between px-4 py-3"
+            ? "mx-auto flex h-[72px] max-w-[1220px] items-center justify-between px-6 sm:px-10 lg:px-12"
+            : "mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-5 sm:px-8 lg:px-10"
         }
       >
         <Link href="/" className="flex items-center" aria-label="Velune home">
@@ -59,21 +69,25 @@ export function Navbar({ variant = "default" }: { variant?: "default" | "public"
         <div
           className={
             variant === "public"
-              ? "hidden items-center gap-7 text-sm font-medium text-[#6F687C] lg:flex"
-              : "hidden items-center gap-6 text-sm font-medium text-[#6F687C] md:flex"
+              ? night
+                ? "hidden items-center gap-7 text-sm font-medium text-[#C9BDD7] lg:flex"
+                : "hidden items-center gap-7 text-sm font-medium text-[#6F687C] lg:flex"
+              : night
+                ? "hidden items-center gap-6 text-sm font-medium text-[#C9BDD7] md:flex"
+                : "hidden items-center gap-6 text-sm font-medium text-[#6F687C] md:flex"
           }
         >
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="transition-colors duration-200 hover:text-[#2D1B69]"
+              className={night ? "transition-colors duration-200 hover:text-[#FFF1D4]" : "transition-colors duration-200 hover:text-[#2D1B69]"}
             >
               {link.label}
             </Link>
           ))}
           {variant !== "public" && user?.isAdmin ? (
-            <Link href="/admin" className="transition-colors duration-200 hover:text-[#2D1B69]">
+            <Link href="/admin" className={night ? "transition-colors duration-200 hover:text-[#FFF1D4]" : "transition-colors duration-200 hover:text-[#2D1B69]"}>
               Admin
             </Link>
           ) : null}
@@ -82,8 +96,8 @@ export function Navbar({ variant = "default" }: { variant?: "default" | "public"
           <LocaleSwitcher className={variant === "public" ? "hidden lg:flex" : "hidden sm:flex"} />
           {signedIn ? (
             <>
-              <span className="hidden max-w-40 truncate text-sm text-violet-900 sm:inline">{user?.email}</span>
-              <Link href="/api/auth/signout" className="hidden text-sm font-semibold text-violet-900 sm:inline">
+              <span className={night ? "hidden max-w-40 truncate text-sm text-[#C9BDD7] sm:inline" : "hidden max-w-40 truncate text-sm text-violet-900 sm:inline"}>{user?.email}</span>
+              <Link href="/api/auth/signout" className={night ? "hidden text-sm font-semibold text-[#FFF1D4] sm:inline" : "hidden text-sm font-semibold text-violet-900 sm:inline"}>
                 {t("en", "signOut")}
               </Link>
             </>
@@ -92,8 +106,12 @@ export function Navbar({ variant = "default" }: { variant?: "default" | "public"
               href="/login"
               className={
                 variant === "public"
-                  ? "hidden text-sm font-medium text-[#2D1B69] transition-colors duration-200 hover:text-[#4B2A91] lg:inline"
-                  : "hidden text-sm font-medium text-[#2D1B69] transition-colors duration-200 hover:text-[#4B2A91] sm:inline"
+                  ? night
+                    ? "hidden text-sm font-medium text-[#C9BDD7] transition-colors duration-200 hover:text-[#FFF1D4] lg:inline"
+                    : "hidden text-sm font-medium text-[#2D1B69] transition-colors duration-200 hover:text-[#4B2A91] lg:inline"
+                  : night
+                    ? "hidden text-sm font-medium text-[#C9BDD7] transition-colors duration-200 hover:text-[#FFF1D4] sm:inline"
+                    : "hidden text-sm font-medium text-[#2D1B69] transition-colors duration-200 hover:text-[#4B2A91] sm:inline"
               }
             >
               {t("en", "signIn")}
@@ -104,7 +122,7 @@ export function Navbar({ variant = "default" }: { variant?: "default" | "public"
             className={
               variant === "public"
                 ? "hidden h-11 items-center rounded-[11px] bg-[#2D1B69] px-4 text-sm font-medium text-white shadow-[0_8px_18px_-12px_rgba(45,27,105,0.7)] transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-px hover:bg-[#21134F] hover:shadow-[0_12px_22px_-12px_rgba(45,27,105,0.8)] lg:inline-flex"
-                : "rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white"
+                : "inline-flex h-11 items-center rounded-[11px] bg-[#2D1B69] px-4 text-sm font-medium text-white shadow-[0_8px_18px_-12px_rgba(45,27,105,0.7)] transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-px hover:bg-[#21134F]"
             }
           >
             {t("en", "createSurprise")}
@@ -113,8 +131,12 @@ export function Navbar({ variant = "default" }: { variant?: "default" | "public"
             type="button"
             className={
               variant === "public"
-                ? "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E0EF] text-[#2D1B69] lg:hidden"
-                : "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E0EF] text-[#2D1B69] md:hidden"
+                ? night
+                  ? "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 text-[#FFF1D4] lg:hidden"
+                  : "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E0EF] text-[#2D1B69] lg:hidden"
+                : night
+                  ? "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 text-[#FFF1D4] md:hidden"
+                  : "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E0EF] text-[#2D1B69] md:hidden"
             }
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -138,11 +160,15 @@ export function Navbar({ variant = "default" }: { variant?: "default" | "public"
           id="mobile-nav"
           className={
             variant === "public"
-              ? "border-t border-[#E7E0EF] bg-[#FCFAF7] px-6 py-5 shadow-[0_18px_32px_-24px_rgba(33,19,79,0.4)] lg:hidden"
-              : "border-t border-[#E8E1F5] bg-white px-4 py-3 md:hidden"
+              ? night
+                ? "border-t border-white/10 bg-[#10091F] px-6 py-5 lg:hidden"
+                : "border-t border-[#E7E0EF] bg-[#FCFAF7] px-6 py-5 shadow-[0_18px_32px_-24px_rgba(33,19,79,0.4)] lg:hidden"
+              : night
+                ? "border-t border-white/10 bg-[#10091F] px-4 py-3 md:hidden"
+                : "border-t border-[#E8E1F5] bg-white px-4 py-3 md:hidden"
           }
         >
-          <div className="flex flex-col gap-4 text-sm font-medium text-[#5C5670]">
+          <div className={night ? "flex flex-col gap-4 text-sm font-medium text-[#C9BDD7]" : "flex flex-col gap-4 text-sm font-medium text-[#5C5670]"}>
             {links.map((link) => (
               <Link key={link.href} href={link.href} onClick={() => setOpen(false)}>
                 {link.label}

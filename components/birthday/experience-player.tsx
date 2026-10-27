@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { PasscodeInput } from "@/components/ui/passcode-input";
 import { Button } from "@/components/ui/button";
@@ -8,18 +9,21 @@ import { startCelebrationAudio } from "@/lib/audio";
 import { getThemeBySlug } from "@/config/themes/registry";
 import { romanticRose } from "@/config/themes/romantic-rose";
 import { themeCssVars } from "@/lib/validation/theme";
-import { MiniGameScene } from "@/components/birthday/minigame-scene";
 import { BrandingMark } from "@/components/birthday/branding-mark";
-import { BirthdayRevealScene } from "@/components/birthday/recipient/birthday-reveal-scene";
-import { BlowCandlesScene } from "@/components/birthday/recipient/blow-candles-scene";
-import { CutCakeScene } from "@/components/birthday/recipient/cut-cake-scene";
-import { MakeAWishScene } from "@/components/birthday/recipient/make-a-wish-scene";
-import { MemoryTimelineScene } from "@/components/birthday/recipient/memory-timeline-scene";
-import { PopBalloonsScene } from "@/components/birthday/recipient/pop-balloons-scene";
 import { SealedWelcome } from "@/components/birthday/sealed-welcome";
-import { GiftUnwrap } from "@/components/birthday/gift-unwrap";
-import { LetterEnvelope } from "@/components/birthday/letter-envelope";
-import { FinaleScene } from "@/components/birthday/recipient/finale-scene";
+import { ArrivalGate } from "@/components/birthday/recipient/arrival-gate";
+import { BirthdayEnvironment } from "@/components/birthday/recipient/birthday-environment";
+
+const PopBalloonsScene = dynamic(() => import("@/components/birthday/recipient/pop-balloons-scene").then((mod) => mod.PopBalloonsScene));
+const BirthdayRevealScene = dynamic(() => import("@/components/birthday/recipient/birthday-reveal-scene").then((mod) => mod.BirthdayRevealScene));
+const MakeAWishScene = dynamic(() => import("@/components/birthday/recipient/make-a-wish-scene").then((mod) => mod.MakeAWishScene));
+const BlowCandlesScene = dynamic(() => import("@/components/birthday/recipient/blow-candles-scene").then((mod) => mod.BlowCandlesScene));
+const CutCakeScene = dynamic(() => import("@/components/birthday/recipient/cut-cake-scene").then((mod) => mod.CutCakeScene));
+const GiftUnwrap = dynamic(() => import("@/components/birthday/gift-unwrap").then((mod) => mod.GiftUnwrap));
+const MemoryTimelineScene = dynamic(() => import("@/components/birthday/recipient/memory-timeline-scene").then((mod) => mod.MemoryTimelineScene));
+const MiniGameScene = dynamic(() => import("@/components/birthday/minigame-scene").then((mod) => mod.MiniGameScene));
+const LetterEnvelope = dynamic(() => import("@/components/birthday/letter-envelope").then((mod) => mod.LetterEnvelope));
+const FinaleScene = dynamic(() => import("@/components/birthday/recipient/finale-scene").then((mod) => mod.FinaleScene));
 import type { BirthdayConfig, SceneId } from "@/lib/validation/birthday-config";
 import { buildExperienceFlow, recipientAge } from "@/lib/experience-flow";
 
@@ -81,6 +85,12 @@ export function ExperiencePlayer({
     }
   }, [config, locked, slug, initial.countdown, initial.expired]);
 
+  useEffect(() => {
+    void import("@/components/birthday/recipient/pop-balloons-scene");
+    void import("@/components/birthday/recipient/birthday-reveal-scene");
+    void import("@/components/birthday/recipient/make-a-wish-scene");
+  }, []);
+
   const memories = useMemo(
     () =>
       [...(config?.memories ?? [])].sort((a, b) => (a.date || "").localeCompare(b.date || "")),
@@ -105,7 +115,12 @@ export function ExperiencePlayer({
 
   async function playMusic() {
     if (!config) return;
-    await startCelebrationAudio(config.audio.trackId ?? "soft-piano-rose", false);
+    await startCelebrationAudio(
+      config.audio.trackId ?? "soft-piano-rose",
+      false,
+      0.08,
+      config.audio.songPreview,
+    );
   }
 
   function nextAfter(current: SceneId) {
@@ -115,13 +130,15 @@ export function ExperiencePlayer({
 
   if (initial.expired) {
     return (
-      <section className="mx-auto max-w-md rounded-lg bg-white p-6 text-center shadow-lg">
-        <h1 className="font-display text-3xl text-violet-900">This surprise has expired</h1>
-        <p className="mt-2 text-sm text-[#6B6280]">The creator set an expiry date that has already passed.</p>
-        <a className="mt-4 inline-block font-semibold text-primary" href="/expired">
+      <ArrivalGate
+        eyebrow="Closed"
+        title="This surprise has expired"
+        body="The creator set an expiry date that has already passed."
+      >
+        <a className="font-semibold text-primary" href="/expired">
           Learn more
         </a>
-      </section>
+      </ArrivalGate>
     );
   }
 
@@ -131,17 +148,17 @@ export function ExperiencePlayer({
 
   if (locked) {
     return (
-      <section className="mx-auto max-w-md rounded-lg bg-white p-6 text-center shadow-lg">
-        <h1 className="font-display text-3xl text-violet-900">A sealed gift for {initial.recipientName || "you"}</h1>
-        <p className="mt-2 text-sm text-[#6B6280]">Enter the passcode the sender shared separately.</p>
-        <div className="mt-5">
-          <PasscodeInput value={passcode} onChange={setPasscode} />
-        </div>
+      <ArrivalGate
+        eyebrow="Sealed"
+        title={`A sealed gift for ${initial.recipientName || "you"}`}
+        body="Enter the passcode the sender shared separately."
+      >
+        <PasscodeInput value={passcode} onChange={setPasscode} />
         {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
         <Button className="mt-5" onClick={() => void unlock()} data-testid="unlock-birthday">
           Unlock
         </Button>
-      </section>
+      </ArrivalGate>
     );
   }
 
@@ -152,13 +169,13 @@ export function ExperiencePlayer({
   const textClass =
     config.accessibility.textSize === "l" ? "text-lg" : config.accessibility.textSize === "s" ? "text-sm" : "text-base";
   const immersive =
-    scene === "welcome" || scene === "balloon-pop" || scene === "reveal" || scene === "cake" || scene === "candles" || scene === "cake-cut" || scene === "gift-box" || scene === "memories" || scene === "letter" || scene === "finale";
+    scene === "loading" || scene === "welcome" || scene === "balloon-pop" || scene === "reveal" || scene === "cake" || scene === "candles" || scene === "cake-cut" || scene === "gift-box" || scene === "memories" || scene === "letter" || scene === "finale";
 
   return (
     <section
       className={
         immersive
-          ? "min-h-[calc(100dvh-1.5rem)] text-center sm:min-h-[calc(100dvh-2.5rem)]"
+          ? "relative min-h-[calc(100dvh-1.5rem)] text-center sm:min-h-[calc(100dvh-2.5rem)]"
           : `min-h-[80vh] overflow-hidden rounded-[28px] p-5 text-center shadow-2xl ${textClass}`
       }
       style={
@@ -174,10 +191,12 @@ export function ExperiencePlayer({
       data-testid="experience-player"
       data-scene={scene}
     >
+      {immersive && scene !== "loading" && scene !== "candles" && scene !== "cake-cut" ? <BirthdayEnvironment reduced={reduced} className="z-0" /> : null}
       {scene === "loading" ? (
-        <div>
-          <p className="text-xs uppercase tracking-[0.25em] opacity-80">Preparing</p>
-          <h1 className="mt-4 font-display text-4xl">Getting your surprise ready</h1>
+        <div className="flex min-h-[calc(100dvh-2rem)] flex-col items-center justify-center text-white">
+          <span className="studio-glow mb-8 h-16 w-16 rounded-full border border-white/25 bg-white/10 shadow-[0_0_40px_rgba(232,85,140,0.45)]" />
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-lavender">Preparing</p>
+          <h1 className="studio-rise mt-4 font-display text-4xl md:text-5xl">Getting your surprise ready</h1>
         </div>
       ) : null}
 
@@ -185,6 +204,7 @@ export function ExperiencePlayer({
         <SealedWelcome
           name={config.recipient.nickname || config.recipient.name}
           themeName={theme.name}
+          themeSlug={theme.slug}
           locale={config.locale}
           reduced={reduced}
           onContinue={continueSurprise}
@@ -214,11 +234,11 @@ export function ExperiencePlayer({
       ) : null}
 
       {scene === "candles" ? (
-        <BlowCandlesScene reduced={reduced} onBlow={() => setLit(false)} onAdvance={() => nextAfter("candles")} />
+        <BlowCandlesScene cake={config.cake} candleLook={config.candleLook} reduced={reduced} onBlow={() => setLit(false)} onAdvance={() => nextAfter("candles")} />
       ) : null}
 
       {scene === "cake-cut" ? (
-        <CutCakeScene reduced={reduced} onCut={() => setSliced(true)} onAdvance={() => nextAfter("cake-cut")} />
+        <CutCakeScene cake={config.cake} reduced={reduced} onCut={() => setSliced(true)} onAdvance={() => nextAfter("cake-cut")} />
       ) : null}
 
       {scene === "gift-box" ? (
@@ -242,10 +262,10 @@ export function ExperiencePlayer({
 
       {scene === "video-voice" ? (
         <div>
-          <h2 className="font-display text-4xl">Voice notes</h2>
-          <div className="mx-auto mt-6 max-w-xl space-y-4">
+          <h2 className="studio-rise font-display text-5xl">Voice notes</h2>
+          <div className="mx-auto mt-8 max-w-xl space-y-4">
             {config.voiceNotes.map((note) => (
-              <figure key={note.id} className="rounded-lg bg-white/10 p-4 text-left">
+              <figure key={note.id} className="rounded-3xl border border-white/15 bg-white/10 p-5 text-left backdrop-blur">
                 <figcaption className="mb-2 font-semibold">{note.title}</figcaption>
                 <audio controls src={note.url} className="w-full" />
                 {note.transcript ? <p className="mt-2 text-sm opacity-80">{note.transcript}</p> : null}
@@ -277,6 +297,7 @@ export function ExperiencePlayer({
       {scene === "finale" ? (
         <FinaleScene
           slug={slug}
+          name={config.recipient.nickname || config.recipient.name}
           reduced={reduced}
           allowShare={config.privacy.allowShare}
           allowDownload={config.privacy.allowDownload}
@@ -290,7 +311,7 @@ export function ExperiencePlayer({
           }}
         />
       ) : null}
-      {scene === "welcome" || scene === "balloon-pop" || scene === "reveal" || scene === "cake" || scene === "candles" || scene === "cake-cut" || scene === "gift-box" || scene === "memories" || scene === "letter" || scene === "finale" ? null : (
+      {scene === "loading" || scene === "welcome" || scene === "balloon-pop" || scene === "reveal" || scene === "cake" || scene === "candles" || scene === "cake-cut" || scene === "gift-box" || scene === "memories" || scene === "letter" || scene === "finale" ? null : (
         <BrandingMark branding={config.branding} />
       )}
     </section>
@@ -313,17 +334,52 @@ function CountdownGate({ name, unlocksAt }: { name: string; unlocksAt?: string }
     return () => window.clearInterval(timer);
   }, [unlocksAt]);
 
-  const hours = Math.floor(remaining / 3_600_000);
-  const minutes = Math.floor((remaining % 3_600_000) / 60_000);
-  const seconds = Math.floor((remaining % 60_000) / 1000);
+  const totalSeconds = Math.floor(remaining / 1000);
+  const days = Math.floor(totalSeconds / 86_400);
+  const hours = Math.floor((totalSeconds % 86_400) / 3_600);
+  const minutes = Math.floor((totalSeconds % 3_600) / 60);
+  const seconds = totalSeconds % 60;
+  const opensOn = unlocksAt
+    ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(new Date(unlocksAt))
+    : "their birthday";
+  const units = [
+    ["Days", days],
+    ["Hours", hours],
+    ["Minutes", minutes],
+    ["Seconds", seconds],
+  ] as const;
 
   return (
-    <section className="mx-auto max-w-md rounded-lg bg-white p-6 text-center shadow-lg">
-      <h1 className="font-display text-3xl text-violet-900">A surprise for {name || "you"} is on its way</h1>
-      <p className="mt-2 text-sm text-[#6B6280]">This birthday unlocks at the scheduled time.</p>
-      <p className="mt-6 font-display text-4xl text-violet-900">
-        {hours}h {minutes}m {seconds}s
-      </p>
+    <section className="relative flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[#D6AD63]/35 bg-[#100817] text-center text-[#FFF6EA] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px]">
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute inset-0 hidden bg-cover bg-center sm:block" style={{ backgroundImage: "url(/rooms/lights-off.jpg?v=2)" }} />
+        <div
+          className="absolute inset-0 bg-no-repeat sm:hidden"
+          style={{ backgroundImage: "url(/rooms/lights-off.jpg?v=2)", backgroundSize: "128% auto", backgroundPosition: "center bottom" }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,8,23,0.72)_0%,rgba(16,8,23,0.45)_52%,rgba(16,8,23,0.2)_100%)]" />
+      </div>
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 py-10">
+        <p className="flex items-center gap-3 font-sans text-[11px] font-medium uppercase tracking-[0.28em] text-[#D6AD63]">
+          <span className="h-px w-8 bg-[#D6AD63]/50" />
+          Not yet
+          <span className="h-px w-8 bg-[#D6AD63]/50" />
+        </p>
+        <h1 className="mt-5 max-w-3xl font-display text-4xl leading-tight text-[#FFF6EA] sm:text-6xl">
+          {name ? `Waiting for ${name}` : "The surprise is waiting"}
+        </h1>
+        <p className="mt-4 max-w-md text-sm leading-6 text-[#E7D7C4] sm:text-base">
+          It opens at 12:00 AM on {opensOn}. Until then, the room stays dark.
+        </p>
+        <div className="mt-8 grid grid-cols-4 gap-2 sm:gap-3" aria-live="off">
+          {units.map(([label, value]) => (
+            <div key={label} className="min-w-[4.2rem] rounded-2xl border border-[#D6AD63]/40 bg-[#100817]/70 px-2 py-3 backdrop-blur-sm sm:min-w-[5.5rem] sm:px-3">
+              <p className="font-display text-3xl text-[#F2D7A6] sm:text-5xl">{String(value).padStart(2, "0")}</p>
+              <p className="mt-1 font-sans text-[10px] uppercase tracking-[0.16em] text-[#E7D7C4]">{label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

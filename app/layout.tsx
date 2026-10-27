@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Fraunces, Inter } from "next/font/google";
+import { WarmRoutes } from "@/components/layout/warm-routes";
 import { ToastProvider } from "@/components/ui/toast";
 import { PwaRegister } from "@/components/pwa/pwa-register";
 import { WebVitals } from "@/components/observability/web-vitals";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="font-sans antialiased">
         <ToastProvider>
+          <WarmRoutes />
           <PwaRegister />
           <WebVitals />
           {children}

@@ -119,8 +119,13 @@ export const birthdayConfigSchema = z.object({
     content: z.string().max(8000),
     signature: z.string().max(80),
   }),
+  candleLook: z.string().max(40).optional(),
   audio: z.object({
     trackId: z.string().optional(),
+    songTitle: z.string().max(160).optional(),
+    songArtist: z.string().max(160).optional(),
+    songArt: z.string().max(500).optional(),
+    songPreview: z.string().max(500).optional(),
     sfxLevel: z.number().min(0).max(100),
     mutedByDefault: z.boolean(),
   }),

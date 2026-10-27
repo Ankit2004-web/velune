@@ -27,7 +27,7 @@ export function MakeAWishScene({
   }
 
   return (
-    <div className={`relative flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[#e7b6d8]/25 bg-[#14082e] shadow-[inset_0_0_0_1px_rgba(232,85,140,0.15),0_0_40px_rgba(91,50,196,0.25)] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px] ${reduced ? "" : "wish-scene"}`}>
+    <div className={`relative z-10 flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--theme-accent)_35%,transparent)] bg-transparent sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px] ${reduced ? "" : "wish-scene"}`}>
       <WishScenery reduced={reduced} />
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-2 px-4 py-6 lg:flex-row lg:gap-6 lg:px-10">
         <div className={`relative h-72 w-full max-w-md sm:h-96 lg:h-[32rem] lg:flex-1 ${reduced ? "" : "wish-rise"}`}>
@@ -50,14 +50,14 @@ export function MakeAWishScene({
             </svg>
             <span className="h-px w-10 bg-[#D7A23B]/70" />
           </div>
-          <h2 className="font-display text-[2.7rem] leading-none text-[#F7F4FF] sm:text-6xl lg:text-7xl">Make a wish</h2>
-          <p className="mt-4 max-w-[27rem] text-[15px] leading-7 text-[#F1ECFC]/80 sm:text-lg">
-            Close your eyes, take a deep breath, and let your wish rise with the stars.
+          <h2 className="font-display text-[2.7rem] leading-none text-[var(--theme-text)] sm:text-6xl lg:text-7xl">Close your eyes</h2>
+          <p className="mt-4 max-w-[27rem] text-[15px] leading-7 text-[var(--theme-text)]/80 sm:text-lg">
+            Make a little wish for the year ahead.
           </p>
           <button
             type="button"
             disabled={busy}
-            className="mt-8 inline-flex h-14 w-full max-w-[22rem] items-center justify-center rounded-full border border-[#e2b65a]/80 bg-gradient-to-r from-[#f3a0c2] via-[#E8558C] to-[#d63d78] text-base font-semibold text-white shadow-[0_18px_36px_-14px_rgba(232,85,140,0.95)] transition hover:-translate-y-0.5 hover:shadow-[0_22px_40px_-12px_rgba(232,85,140,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1ECFC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2B1559] active:translate-y-px disabled:translate-y-0 disabled:opacity-80 sm:h-[4.5rem] sm:text-lg"
+            className="mt-8 inline-flex h-14 w-full max-w-[22rem] items-center justify-center rounded-full bg-[var(--theme-primary)] text-base font-semibold text-[var(--theme-bg)] shadow-[0_18px_36px_-14px_color-mix(in_srgb,var(--theme-primary)_70%,transparent)] transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] active:translate-y-px disabled:translate-y-0 disabled:opacity-80 sm:h-[4.5rem] sm:text-lg"
             onClick={advance}
           >
             {t(locale, "continue")} →

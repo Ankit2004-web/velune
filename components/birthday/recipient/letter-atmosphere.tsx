@@ -23,7 +23,7 @@ const petals = [
 export function LetterAtmosphere({ reduced }: { reduced: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(232,85,140,0.28),transparent_42%),radial-gradient(ellipse_at_top,rgba(91,50,196,0.35),transparent_48%),linear-gradient(180deg,#35165f_0%,#1a0b36_58%,#100719_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--theme-primary)_16%,transparent),transparent_48%)]" />
       <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(243,77,145,0.16),transparent_46%)] ${reduced ? "" : "letter-haze"}`} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(8,4,18,0.5)_100%)]" />
       <span className={`absolute left-[18%] top-[22%] h-16 w-16 rounded-full bg-[#ffe08a]/25 blur-2xl ${reduced ? "" : "letter-haze"}`} />

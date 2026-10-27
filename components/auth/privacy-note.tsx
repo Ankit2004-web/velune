@@ -9,7 +9,7 @@ export function PrivacyNote() {
       </span>
       <div>
         <p className="text-sm font-medium text-violet-900">Private by design</p>
-        <p className="mt-0.5 text-xs leading-5 text-[#6B6280]">Your gift is made for one. No public profiles. No social feed.</p>
+        <p className="mt-0.5 text-xs leading-5 text-[#6B6280]">Your gift is personal. Your experience stays yours.</p>
       </div>
     </div>
   );

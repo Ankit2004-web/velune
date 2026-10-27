@@ -31,7 +31,7 @@ export default async function RecipientPage({ params }: { params: Promise<{ slug
   }
 
   return (
-    <div className="min-h-dvh bg-[#0C0718] bg-[radial-gradient(ellipse_at_center,rgba(91,50,196,0.34),transparent_58%),radial-gradient(ellipse_at_center,#1A0E3A_0%,#0C0718_76%)] p-3 sm:p-4 md:p-5">
+    <div className="min-h-dvh bg-[#100817] p-3 sm:p-4 md:p-5">
       <ExperiencePlayer slug={slug} initial={payload} />
     </div>
   );

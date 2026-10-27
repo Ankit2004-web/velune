@@ -77,9 +77,13 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
 
   return (
     <div className="w-full text-left">
-      <p className="text-sm font-semibold uppercase tracking-[0.22em] text-rose">Your private studio</p>
-      <h2 className="mt-3 font-display text-4xl leading-tight text-violet-900">Create something they’ll keep.</h2>
-      <p className="mt-2 text-base leading-6 text-[#5C5670]">Sign in to start packing their gift.</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose">Your private studio</p>
+      <h2 className="mt-3 font-display text-[1.85rem] leading-[1.15] text-violet-900">
+        Create something
+        <br />
+        they’ll keep.
+      </h2>
+      <p className="mt-2 text-sm leading-6 text-[#5C5670]">Sign in to start creating your gift.</p>
 
       {error ? (
         <p className="mt-5 rounded-lg border border-danger/25 bg-[#FDF2F4] px-3.5 py-3 text-sm leading-6 text-[#8E2433]" role="alert">
@@ -89,7 +93,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
 
       <a
         href={`/api/auth/google?next=${encodeURIComponent(next)}`}
-        className="mt-6 inline-flex h-12 min-h-12 w-full items-center justify-center gap-3 rounded-full border border-[#E8E1F5] bg-white px-5 text-base font-semibold text-violet-900 shadow-sm transition-[background-color,border-color,opacity] duration-200 hover:bg-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 aria-disabled:pointer-events-none aria-disabled:opacity-60"
+        className="mt-6 inline-flex h-12 min-h-12 w-full items-center justify-center gap-3 rounded-2xl border border-[#E4DCF4] bg-white px-5 text-sm font-semibold text-violet-900 shadow-sm transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px hover:bg-[#F7F4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F64F91] focus-visible:ring-offset-2 aria-disabled:pointer-events-none aria-disabled:opacity-60"
         data-testid="sign-in-google"
         aria-busy={googlePending}
         aria-disabled={googlePending}
@@ -104,7 +108,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
 
       <div className="my-5 flex items-center gap-3" aria-hidden="true">
         <span className="h-px flex-1 bg-[#E8E1F5]" />
-        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6B6280]">or</span>
+        <span className="text-xs font-medium text-[#6B6280]">or</span>
         <span className="h-px flex-1 bg-[#E8E1F5]" />
       </div>
 
@@ -112,7 +116,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
         type="button"
         variant="secondary"
         size="lg"
-        className="w-full rounded-full"
+        className="w-full rounded-2xl"
         onClick={() => setShowEmail((current) => !current)}
         aria-expanded={showEmail}
         aria-controls="email-sign-in"
@@ -130,12 +134,12 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
             placeholder="you@email.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="h-12 rounded-full px-4"
+            className="h-12 rounded-2xl px-4"
           />
           <Button
             variant="primary"
             size="lg"
-            className="w-full rounded-full"
+            className="w-full rounded-2xl"
             loading={loading}
             disabled={loading}
             onClick={() => void sendLink()}

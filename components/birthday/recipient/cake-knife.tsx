@@ -10,30 +10,37 @@ export function CakeKnife({
   return (
     <button
       type="button"
-      className={`cake-knife absolute right-0 top-[18%] z-30 w-32 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1ECFC] disabled:cursor-default sm:right-[2%] sm:top-[20%] sm:w-44 ${cutting ? "cake-knife-cut" : ""}`}
+      className={`cake-knife absolute left-[54%] top-[10%] z-30 w-[34%] max-w-[8.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] disabled:cursor-default sm:left-[62%] sm:top-[14%] sm:w-[30%] sm:max-w-[11rem] ${cutting ? "cake-knife-cut" : ""}`}
       aria-label="Cut the cake"
       disabled={disabled}
       onClick={onCut}
     >
       <svg viewBox="0 0 220 52" className="h-12 w-full drop-shadow-[0_10px_8px_rgba(0,0,0,0.38)] sm:h-14">
         <defs>
-          <linearGradient id="velune-knife-blade" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fff8e4" />
-            <stop offset="40%" stopColor="#f3d48a" />
-            <stop offset="100%" stopColor="#b8862d" />
+          <linearGradient id="velune-knife-blade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f7f8fb" />
+            <stop offset="42%" stopColor="#d5dbe3" />
+            <stop offset="100%" stopColor="#8e98a6" />
+          </linearGradient>
+          <linearGradient id="velune-knife-edge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#c5ced8" />
           </linearGradient>
           <linearGradient id="velune-knife-handle" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f8e7b0" />
-            <stop offset="45%" stopColor="#c4923a" />
-            <stop offset="100%" stopColor="#6e4712" />
+            <stop offset="0%" stopColor="#5c4634" />
+            <stop offset="45%" stopColor="#2c2118" />
+            <stop offset="100%" stopColor="#120e0b" />
           </linearGradient>
         </defs>
-        <path d="M4 27 L150 8 L160 30 L10 34 Z" fill="url(#velune-knife-blade)" />
-        <path d="M18 24 L138 12" fill="none" stroke="white" strokeWidth="1.6" opacity="0.75" />
-        <path d="M146 8 L164 5 L172 32 L150 31 Z" fill="#6b4510" />
-        <rect x="164" y="8" width="50" height="24" rx="11" fill="url(#velune-knife-handle)" />
-        <circle cx="180" cy="20" r="2.1" fill="#fff6d4" />
-        <circle cx="198" cy="20" r="2.1" fill="#fff6d4" />
+        <path d="M6 30 C 48 18, 110 10, 158 8 L 164 16 L 154 22 L 12 36 Z" fill="url(#velune-knife-blade)" />
+        <path d="M8 33 C 50 22, 112 15, 156 14 L 152 20 L 14 36 Z" fill="url(#velune-knife-edge)" />
+        <path d="M22 28 C 70 18, 120 14, 150 13" fill="none" stroke="white" strokeWidth="1.1" opacity="0.8" />
+        <path d="M150 7 L 168 6 L 166 24 L 148 22 Z" fill="#e7c98a" />
+        <path d="M152 10 L 166 9 L 165 14 L 151 15 Z" fill="#fff6df" opacity="0.7" />
+        <path d="M164 8 C 176 6, 196 6, 210 12 L 208 28 C 194 24, 176 24, 164 22 Z" fill="url(#velune-knife-handle)" />
+        <circle cx="176" cy="16" r="1.5" fill="#d7dde4" />
+        <circle cx="188" cy="16" r="1.5" fill="#d7dde4" />
+        <circle cx="200" cy="17" r="1.5" fill="#d7dde4" />
       </svg>
     </button>
   );

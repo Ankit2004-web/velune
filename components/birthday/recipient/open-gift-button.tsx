@@ -10,7 +10,7 @@ export function OpenGiftButton({
   return (
     <button
       type="button"
-      className="mt-6 inline-flex h-14 min-h-14 w-full max-w-[15.5rem] items-center justify-center rounded-full bg-[var(--theme-primary,#E8558C)] px-6 text-base font-semibold text-white shadow-[0_16px_28px_-16px_rgba(232,85,140,0.95)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1ECFC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2B1559] active:translate-y-px disabled:cursor-default disabled:opacity-70"
+      className="mt-5 inline-flex h-14 min-h-14 w-full max-w-[16rem] items-center justify-center rounded-full bg-[var(--theme-primary)] px-7 text-base font-semibold text-[var(--theme-bg)] shadow-[0_16px_30px_-14px_color-mix(in_srgb,var(--theme-primary)_80%,transparent)] transition duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--theme-bg)] active:translate-y-0 active:scale-[0.98] disabled:translate-y-0 disabled:scale-100 disabled:cursor-default disabled:opacity-80"
       data-testid="open-surprise"
       disabled={disabled}
       onClick={onClick}

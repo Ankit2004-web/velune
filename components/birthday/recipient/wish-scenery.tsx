@@ -22,7 +22,7 @@ const lanterns = [
 export function WishScenery({ reduced }: { reduced: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_40%,rgba(91,50,196,0.38),transparent_42%),radial-gradient(ellipse_at_80%_20%,rgba(232,85,140,0.16),transparent_36%),linear-gradient(180deg,#24105a_0%,#14082e_58%,#2a1030_100%)]" />
+      <div className="absolute inset-0 bg-transparent" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(8,4,18,0.55)_100%)]" />
 
       <svg viewBox="0 0 80 80" className={`absolute right-[12%] top-[10%] h-16 w-16 sm:h-24 sm:w-24 ${reduced ? "" : "wish-glow"}`}>

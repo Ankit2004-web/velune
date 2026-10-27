@@ -67,7 +67,7 @@ export function LetterEnvelope({
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[#e7b6d8]/35 bg-[#160a30] pb-[env(safe-area-inset-bottom)] shadow-[inset_0_0_0_1px_rgba(232,85,140,0.18),0_0_36px_rgba(91,50,196,0.28)] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px]">
+    <div className="relative z-10 flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--theme-accent)_35%,transparent)] bg-transparent pb-[env(safe-area-inset-bottom)] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px]">
       <LetterAtmosphere reduced={reduced} />
       <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center px-4 py-6 text-center sm:py-8">
         <div className={`flex items-center gap-3 text-[#D7A23B] ${reduced ? "" : "letter-enter"}`} aria-hidden="true">
@@ -77,18 +77,18 @@ export function LetterEnvelope({
           </svg>
           <span className="h-px w-10 bg-[#D7A23B]/70" />
         </div>
-        <h2 className={`mt-3 font-display text-4xl leading-tight text-[#F7F4FF] sm:text-6xl lg:text-[4.25rem] ${reduced ? "" : "letter-enter"}`}>
-          A letter for you
+        <h2 className={`mt-3 font-display text-4xl leading-tight text-[#F7F4FF] sm:text-6xl lg:text-[4.25rem] [@media(max-height:560px)]:mt-1 [@media(max-height:560px)]:!text-3xl ${reduced ? "" : "letter-enter"}`}>
+          A little letter, just for you
         </h2>
-        <p className="mt-3 max-w-xl font-sans text-base leading-7 text-[#D5C7E9] sm:text-xl">
+        <p className="mt-3 max-w-xl font-sans text-base leading-7 text-[#D5C7E9] sm:text-xl [@media(max-height:560px)]:mt-1 [@media(max-height:560px)]:text-sm [@media(max-height:560px)]:leading-5">
           This is the part only they could write. Open it when you are ready.
         </p>
 
         <div className="relative mt-6 w-full max-w-2xl">
           {reading ? (
             <div className="relative mx-auto w-full max-w-xl pt-6">
-              <div className="pointer-events-none absolute left-1/2 top-0 h-12 w-44 -translate-x-1/2 bg-gradient-to-b from-[#f8c3d6] to-[#e25586] sm:w-56" style={{ clipPath: "polygon(0 100%, 50% 8%, 100% 100%)" }} aria-hidden="true" />
-              <div className="pointer-events-none absolute inset-x-2 top-8 bottom-2 rounded-[28px] bg-gradient-to-br from-[#f8c3d6] via-[#ee7aa4] to-[#c43d6e] shadow-[0_24px_40px_-28px_rgba(40,8,24,0.8)]" aria-hidden="true" />
+              <div className="pointer-events-none absolute left-1/2 top-0 h-12 w-44 -translate-x-1/2 bg-gradient-to-b from-[#fff8ec] to-[#e7c98a] sm:w-56" style={{ clipPath: "polygon(0 100%, 50% 8%, 100% 100%)" }} aria-hidden="true" />
+              <div className="pointer-events-none absolute inset-x-2 top-8 bottom-2 rounded-[28px] border border-[#e8c56b]/80 bg-gradient-to-br from-[#fff9ef] via-[#f6e7cc] to-[#e4c896] shadow-[0_24px_40px_-28px_rgba(40,24,8,0.8)]" aria-hidden="true" />
               <div className="relative z-10 px-3 sm:px-6">
                 <LetterCard content={content} signature={signature} emerging={false} reduced={reduced} />
               </div>
@@ -102,7 +102,7 @@ export function LetterEnvelope({
                 disabled={phase !== "sealed"}
                 aria-label="Open the envelope"
               >
-                <EnvelopeArt open={phase === "opening"} breaking={phase === "opening"} reduced={reduced} />
+                <EnvelopeArt variant="letter" open={phase === "opening"} breaking={phase === "opening"} reduced={reduced} />
               </button>
               {phase === "opening" ? (
                 <div className="pointer-events-none absolute inset-x-[12%] top-[18%] sm:inset-x-[16%]">

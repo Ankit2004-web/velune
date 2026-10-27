@@ -1,5 +1,5 @@
 import { PageShell } from "@/components/layout/page-shell";
-import { Card } from "@/components/ui/card";
+import { PageIntro } from "@/components/marketing/page-intro";
 import { listReadyThemes } from "@/lib/theme/resolver";
 import Link from "next/link";
 
@@ -25,29 +25,51 @@ export default function ExamplesPage() {
   const themes = listReadyThemes();
 
   return (
-    <PageShell>
-      <h1 className="font-display text-5xl text-violet-900">See a gift open</h1>
-      <p className="mt-3 max-w-2xl text-[#5C5670]">
-        Safe demos with no personal data. You are looking at the recipient side — the same page your link will open.
-      </p>
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        {personas.map((persona, index) => (
-          <Card key={persona.title}>
-            <p className="text-xs font-semibold uppercase tracking-wide text-rose">{themes[index]?.name}</p>
-            <h2 className="mt-2 font-display text-2xl text-violet-900">{persona.title}</h2>
-            <p className="mt-3 text-sm text-[#5C5670]">
-              <span className="font-semibold text-violet-900">You send. </span>
-              {persona.send}
-            </p>
-            <p className="mt-2 text-sm text-[#5C5670]">
-              <span className="font-semibold text-violet-900">They open. </span>
-              {persona.receive}
-            </p>
-            <Link href={`/b/demo-${themes[index]?.slug}`} className="mt-4 inline-block text-sm font-semibold text-primary">
-              Open this demo
-            </Link>
-          </Card>
-        ))}
+    <PageShell tone="night">
+      <PageIntro
+        eyebrow="Recipient side"
+        title="See a gift open"
+        body="Safe demos with no personal data. You are looking at the recipient side — the same page your link will open."
+        tone="night"
+      />
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
+        {personas.map((persona, index) => {
+          const theme = themes[index];
+          return (
+            <article
+              key={persona.title}
+              className="studio-card studio-rise overflow-hidden rounded-[28px] border border-[#E8E1F5] bg-white shadow-[0_16px_40px_-32px_rgba(43,21,89,0.55)]"
+              style={{ animationDelay: `${index * 90}ms` }}
+            >
+              <div
+                className="h-28"
+                style={{
+                  background: theme
+                    ? `linear-gradient(145deg, ${theme.palette.background}, ${theme.palette.primary})`
+                    : undefined,
+                }}
+              />
+              <div className="p-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose">{theme?.name}</p>
+                <h2 className="mt-2 font-display text-3xl text-violet-900">{persona.title}</h2>
+                <p className="mt-4 text-sm leading-relaxed text-[#5C5670]">
+                  <span className="font-semibold text-violet-900">You send. </span>
+                  {persona.send}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[#5C5670]">
+                  <span className="font-semibold text-violet-900">They open. </span>
+                  {persona.receive}
+                </p>
+                <Link
+                  href={`/b/demo-${theme?.slug}`}
+                  className="mt-5 inline-flex text-sm font-semibold text-primary transition hover:text-violet-700"
+                >
+                  Open this demo
+                </Link>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </PageShell>
   );

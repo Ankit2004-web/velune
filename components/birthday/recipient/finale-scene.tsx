@@ -20,6 +20,7 @@ const reportReasons = ["Inappropriate content", "Spam or misleading", "Something
 
 export function FinaleScene({
   slug,
+  name,
   reduced,
   allowShare,
   allowDownload,
@@ -27,6 +28,7 @@ export function FinaleScene({
   onReplay,
 }: {
   slug: string;
+  name: string;
   reduced: boolean;
   allowShare: boolean;
   allowDownload: boolean;
@@ -100,12 +102,12 @@ export function FinaleScene({
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[#e7b6d8]/35 bg-[#160a30] pb-[env(safe-area-inset-bottom)] shadow-[inset_0_0_0_1px_rgba(232,85,140,0.18),0_0_36px_rgba(91,50,196,0.28)] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px]">
+    <div className="relative z-10 flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--theme-accent)_35%,transparent)] bg-transparent pb-[env(safe-area-inset-bottom)] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px]">
       <FinaleAtmosphere reduced={reduced} />
       <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 py-6 text-center">
         <GlassHeart reduced={reduced} burst={burst} />
-        <h2 className="mt-2 font-display text-[2.5rem] leading-tight text-[#F7F4FF] sm:text-6xl lg:text-[4.75rem]">Loved this moment</h2>
-        <p className="mt-3 max-w-xl font-sans text-[15px] leading-6 text-[#D5C7E9] sm:text-xl">Send a lightweight reaction. No account needed.</p>
+        <h2 className="mt-2 font-display text-[2.5rem] leading-tight text-[var(--theme-text)] sm:text-6xl">Happy Birthday, {name || "you"}</h2>
+        <p className="mt-3 max-w-xl font-sans text-[15px] leading-6 text-[#F8DCE8] sm:text-xl">May this year be kind. Send a small reaction if you want to.</p>
         <div className="mt-6 flex w-full max-w-xl flex-col items-center justify-center gap-3 sm:flex-row">
           {reactions.map((item) => {
             const selected = reaction === item.id;
@@ -158,7 +160,7 @@ export function FinaleScene({
               <path d="M4 12 a8 8 0 1 0 2.2-5.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               <path d="M4 5 v5 h5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
             </svg>
-            Replay
+            Replay the surprise
           </button>
           {allowShare ? (
             <button

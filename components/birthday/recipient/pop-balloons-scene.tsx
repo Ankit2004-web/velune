@@ -2,17 +2,9 @@
 
 import { useState } from "react";
 import { AnimatedBalloon } from "@/components/birthday/recipient/animated-balloon";
+import { CelebrationBackground } from "@/components/birthday/recipient/celebration-background";
 import { messageForBalloon } from "@/components/birthday/recipient/balloon-messages";
 import { VeluneSignature } from "@/components/birthday/recipient/velune-signature";
-
-const particles = [
-  { left: "18%", top: "22%", color: "#D7A23B", delay: "0s" },
-  { left: "74%", top: "18%", color: "#E8558C", delay: "1.1s" },
-  { left: "28%", top: "62%", color: "#F1ECFC", delay: "0.4s" },
-  { left: "80%", top: "58%", color: "#D7A23B", delay: "1.6s" },
-  { left: "48%", top: "30%", color: "#E8558C", delay: "0.8s" },
-  { left: "62%", top: "70%", color: "#F1ECFC", delay: "2s" },
-];
 
 export function PopBalloonsScene({
   count,
@@ -44,20 +36,8 @@ export function PopBalloonsScene({
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(232,85,140,0.18),rgba(43,21,89,0.94)_58%)] px-4 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px] sm:px-8">
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <span
-          className={`absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full blur-3xl transition-colors duration-700 ${done ? "bg-[#D7A23B]/20" : "bg-[#E8558C]/20"}`}
-        />
-        <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(12,7,24,0.42)_100%)]" />
-        {particles.map((particle) => (
-          <span
-            key={`${particle.left}-${particle.top}`}
-            className={`absolute h-1.5 w-1.5 rounded-full ${reduced ? "" : "velune-float"}`}
-            style={{ left: particle.left, top: particle.top, background: particle.color, animationDelay: particle.delay, opacity: 0.7 }}
-          />
-        ))}
-      </div>
+    <div className="relative z-10 flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[22px] border border-white/10 bg-transparent px-4 py-8 text-center sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[32px] sm:px-8">
+      <CelebrationBackground reduced={reduced} done={done} />
 
       <div className="relative z-[1] mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center">
         <p className="font-sans text-[11px] font-medium uppercase tracking-[0.28em] text-[#F1ECFC]/70 sm:text-xs">

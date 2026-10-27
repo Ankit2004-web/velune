@@ -39,7 +39,7 @@ const petals = [
 export function FinaleAtmosphere({ reduced }: { reduced: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(232,85,140,0.28),transparent_40%),radial-gradient(ellipse_at_top,rgba(91,50,196,0.35),transparent_46%),linear-gradient(180deg,#3a1868_0%,#1a0b36_55%,#100719_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--theme-primary)_18%,transparent),transparent_46%)]" />
       <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_50%_28%,rgba(243,77,145,0.2),transparent_36%)] ${reduced ? "" : "finale-haze"}`} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_48%,rgba(8,4,18,0.55)_100%)]" />
       <svg viewBox="0 0 80 80" className="absolute right-[8%] top-[8%] hidden h-12 w-12 sm:block">

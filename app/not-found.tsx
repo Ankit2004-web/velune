@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 
 export default function NotFound() {
   return (
-    <PageShell>
+    <PageShell tone="night">
       <EmptyState
         title="This page is missing"
         body="The surprise may be unpublished, the link may be wrong, or the page never existed."
