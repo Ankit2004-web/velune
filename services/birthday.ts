@@ -52,7 +52,8 @@ export async function getOwned(id: string, ownerId: string) {
       prisma.user.findUnique({ where: { id: ownerId } }),
       prisma.user.findUnique({ where: { id: birthday.ownerId } }),
     ]);
-    if (actor && !actor.isGuest && recordOwner?.isGuest && birthday.status === "DRAFT") {
+    const ownerIsGuest = Boolean(recordOwner?.isGuest || recordOwner?.email.endsWith("@local"));
+    if (actor && !actor.isGuest && ownerIsGuest && birthday.status === "DRAFT") {
       await prisma.userMedia.updateMany({
         where: { birthdayId: id, ownerId: birthday.ownerId },
         data: { ownerId },

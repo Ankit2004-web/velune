@@ -100,5 +100,20 @@ export function useBirthdayDraft(initialId?: string) {
     });
   }, [birthday, persist]);
 
-  return { birthday, config, update, undo, redo, canUndo: history.length > 0, canRedo: future.length > 0, saveState, error };
+  const replaceBirthday = useCallback((next: BirthdayDto) => {
+    setBirthday(next);
+  }, []);
+
+  return {
+    birthday,
+    config,
+    update,
+    undo,
+    redo,
+    canUndo: history.length > 0,
+    canRedo: future.length > 0,
+    saveState,
+    error,
+    replaceBirthday,
+  };
 }

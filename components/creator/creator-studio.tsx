@@ -34,7 +34,7 @@ export function CreatorStudio({ initialId, initialStep }: { initialId?: string; 
   const { push } = useToast();
   const themes = useMemo(() => listReadyThemes(), []);
   const draft = useBirthdayDraft(initialId);
-  const { birthday, config, undo, redo, canUndo, canRedo, saveState, error } = draft;
+  const { birthday, config, undo, redo, canUndo, canRedo, saveState, error, replaceBirthday } = draft;
   const update = (
     updater: (current: typeof config) => typeof config,
     snapshot = true,
@@ -151,12 +151,30 @@ export function CreatorStudio({ initialId, initialStep }: { initialId?: string; 
     push("Video memory added", "success");
   }
 
+  async function saveOntoCurrentAccount() {
+    if (birthday) {
+      try {
+        return (await api.saveBirthday(birthday.id, config)).birthday;
+      } catch (saveError) {
+        const message = saveError instanceof Error ? saveError.message : "";
+        if (!message.includes("do not own")) throw saveError;
+      }
+    }
+    const created = await api.createBirthday();
+    const saved = await api.saveBirthday(created.birthday.id, config);
+    replaceBirthday(saved.birthday);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("new");
+    url.searchParams.set("id", saved.birthday.id);
+    window.history.replaceState({}, "", url);
+    return saved.birthday;
+  }
+
   async function publish() {
-    if (!birthday) return;
     setPublishing(true);
     try {
-      await api.saveBirthday(birthday.id, config);
-      const result = await api.publishBirthday(birthday.id, config.privacy.passcodeEnabled ? passcode : undefined);
+      const saved = await saveOntoCurrentAccount();
+      const result = await api.publishBirthday(saved.id, config.privacy.passcodeEnabled ? passcode : undefined);
       push("Published", "success");
       router.push(`/create/preview?id=${result.birthday.id}`);
     } catch (publishError) {
