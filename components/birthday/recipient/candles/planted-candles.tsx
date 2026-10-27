@@ -31,11 +31,11 @@ function Flame({
   const motionClass = motion === "die" ? "candle-gust" : motion === "lean" ? "candle-lean" : "candle-flame";
   const timing = flicker[index] ?? flicker[0];
   return (
-    <span className={`relative z-30 block ${sparkler ? "h-6 w-4" : "h-7 w-4"}`} aria-hidden="true">
-      <span className={`absolute bottom-1 left-1/2 h-5 w-5 -translate-x-1/2 rounded-full blur-md ${motion === "die" ? "opacity-20" : "bg-[#ffb703]/40"}`} />
+    <span className={`relative z-30 block ${sparkler ? "h-8 w-6" : "h-10 w-6"}`} aria-hidden="true">
+      <span className={`absolute bottom-1 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full blur-md ${motion === "die" ? "opacity-20" : "bg-[#ffb703]/40"}`} />
       <svg
         viewBox="0 0 32 48"
-        className={`absolute bottom-0 left-1/2 ${sparkler ? "h-6 w-4" : "h-7 w-4"} ${motionClass}`}
+        className={`absolute bottom-0 left-1/2 ${sparkler ? "h-8 w-6" : "h-10 w-6"} ${motionClass}`}
         style={motion === "flicker" && !reduced ? { animationDelay: timing.delay, animationDuration: timing.duration } : undefined}
       >
         <defs>
@@ -103,8 +103,8 @@ function PlantedCandle({
       style={{
         left: `${x * 100}%`,
         top: `${y * 100}%`,
-        width: `${2.35 * scale * shape.width}%`,
-        height: `${14.2 * scale * shape.height}%`,
+        width: `${3.7 * scale * shape.width}%`,
+        height: `${20 * scale * shape.height}%`,
         transform: "translate(-50%, calc(-100% + 3px))",
         zIndex,
       }}
@@ -121,7 +121,7 @@ function PlantedCandle({
             {look.sparkler && !reduced && !dying ? <Sparks /> : null}
           </span>
         ) : (
-          <span className="relative block h-7 w-4 shrink-0" aria-hidden="true">
+          <span className="relative block h-10 w-6 shrink-0" aria-hidden="true">
             <span className={`absolute bottom-1 left-1/2 h-7 w-2 rounded-full bg-white/45 ${reduced ? "opacity-0" : "candle-smoke"}`} />
           </span>
         )}

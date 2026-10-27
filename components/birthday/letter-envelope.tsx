@@ -84,7 +84,7 @@ export function LetterEnvelope({
           This is the part only they could write. Open it when you are ready.
         </p>
 
-        <div className="relative mt-6 w-full max-w-2xl">
+        <div className="relative mt-1 w-full max-w-[26rem] pt-20 sm:pt-24">
           {reading ? (
             <div className="relative mx-auto w-full max-w-xl pt-6">
               <div className="pointer-events-none absolute left-1/2 top-0 h-12 w-44 -translate-x-1/2 bg-gradient-to-b from-[#fff8ec] to-[#e7c98a] sm:w-56" style={{ clipPath: "polygon(0 100%, 50% 8%, 100% 100%)" }} aria-hidden="true" />

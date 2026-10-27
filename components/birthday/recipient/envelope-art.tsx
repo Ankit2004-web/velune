@@ -8,6 +8,7 @@ export function EnvelopeArt({
   open,
   breaking,
   reduced,
+  variant = "hero",
 }: {
   open: boolean;
   breaking: boolean;
@@ -16,12 +17,20 @@ export function EnvelopeArt({
 }) {
   const raw = useId().replace(/:/g, "");
   const sealed = !open && !breaking;
-  const flap = breaking && !reduced ? "letter-flap-open" : !sealed && !breaking ? "letter-flap-still" : "";
-  const seal = breaking && !reduced ? "letter-seal-break" : reduced || !sealed ? "" : "letter-seal-shine";
+
+  if (variant === "letter") {
+    const flap = breaking && !reduced ? "letter-flap-open" : !sealed && !breaking ? "letter-flap-still" : "";
+    const seal = breaking && !reduced ? "letter-seal-break" : reduced || !sealed ? "" : "letter-seal-shine";
+    return (
+      <div className={`relative mx-auto aspect-[800/360] w-full max-w-[26rem] [@media(max-height:560px)]:!max-w-[18rem] ${reduced ? "" : "letter-float"}`} style={{ perspective: "1200px" }}>
+        <CreamEnvelope id={raw} flap={flap} seal={seal} live={!reduced} />
+      </div>
+    );
+  }
 
   return (
-    <div className={`relative mx-auto aspect-[800/360] w-full max-w-3xl [@media(max-height:560px)]:!max-w-[22rem] ${reduced ? "" : "letter-float"}`} style={{ perspective: "1200px" }}>
-      <CreamEnvelope id={raw} flap={flap} seal={seal} live={!reduced} />
+    <div className={`relative mx-auto aspect-[760/520] w-full ${reduced ? "" : "letter-float"}`} style={{ perspective: "900px" }}>
+      <HeroStillLife id={raw} breaking={breaking && !reduced} reduced={reduced} />
     </div>
   );
 }
@@ -208,6 +217,242 @@ function Sparkles({ live }: { live: boolean }) {
       ].map(([x, y]) => (
         <circle key={`d-${x}`} cx={x} cy={y} r="1.6" fill="#ffe7a4" opacity="0.9" />
       ))}
+    </g>
+  );
+}
+
+function HeroStillLife({ id, breaking, reduced }: { id: string; breaking: boolean; reduced: boolean }) {
+  return (
+    <svg viewBox="0 0 760 520" className="h-full w-full overflow-visible" aria-hidden="true">
+      <defs>
+        <radialGradient id={`${id}-rose`} cx="40%" cy="34%" r="68%">
+          <stop offset="0%" stopColor="#fffaf6" />
+          <stop offset="42%" stopColor="color-mix(in srgb, var(--theme-primary, #E8558C) 55%, white)" />
+          <stop offset="100%" stopColor="var(--theme-primary, #E8558C)" />
+        </radialGradient>
+        <linearGradient id={`${id}-paper`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff9ef" />
+          <stop offset="48%" stopColor="#f4e0be" />
+          <stop offset="100%" stopColor="#e4c896" />
+        </linearGradient>
+        <linearGradient id={`${id}-ribbon`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="color-mix(in srgb, var(--theme-primary, #E8558C) 45%, white)" />
+          <stop offset="100%" stopColor="var(--theme-primary, #E8558C)" />
+        </linearGradient>
+        <linearGradient id={`${id}-fur`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#d39a64" />
+          <stop offset="100%" stopColor="#a86b3c" />
+        </linearGradient>
+        <radialGradient id={`${id}-wax`} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#fff6d4" />
+          <stop offset="48%" stopColor="var(--theme-accent, #D7A23B)" />
+          <stop offset="100%" stopColor="color-mix(in srgb, var(--theme-accent, #D7A23B) 55%, #5a3d12)" />
+        </radialGradient>
+        <filter id={`${id}-soft`} x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="12" stdDeviation="7" floodColor="#51324f" floodOpacity="0.18" />
+        </filter>
+        <clipPath id={`${id}-pocket`}>
+          <path d="M188 228 L188 412 Q188 446 222 446 L464 446 Q498 446 498 412 L498 228 L343 330 Z" />
+        </clipPath>
+      </defs>
+
+      <ellipse cx="390" cy="280" rx="250" ry="150" fill="var(--theme-primary, #E8558C)" opacity="0.18" className={reduced ? undefined : "still-glow"} />
+      <ellipse cx="390" cy="470" rx="280" ry="24" fill="#51324f" opacity="0.1" />
+      <Sprig live={!reduced} />
+      <Bear fur={`url(#${id}-fur)`} live={!reduced} />
+      <StillSparkles live={!reduced} />
+
+      <g filter={`url(#${id}-soft)`} style={{ perspective: "900px" }}>
+        <g className={breaking ? "gift-flap gift-flap-open" : "gift-flap"}>
+          <path d="M188 196 L498 196 L343 78 Z" fill="#f8edd8" stroke="#e3cfaa" strokeWidth="2" />
+          <path d="M250 120 C 300 96, 360 150, 343 188" fill="none" stroke="#f3e2c0" strokeWidth="1.4" opacity="0.8" />
+        </g>
+        <path d="M206 208 L480 208 L343 318 Z" fill="#f6d0df" />
+        <path d="M250 214 L343 292 L436 214" fill="none" stroke="#fff6f8" strokeWidth="1.2" opacity="0.7" />
+        <g className={breaking && !reduced ? "gift-letter-rise" : undefined}>
+          <rect x="262" y="214" width="162" height="118" rx="6" fill="#fffdf8" stroke="#e6d2ae" strokeWidth="1.2" />
+          <rect x="270" y="222" width="146" height="102" rx="3" fill="none" stroke="#f0e0c4" strokeWidth="0.8" />
+          <path d="M332 246c0-7 5-11 9-5 4-6 9-2 9 5 0 8-9 14-9 14s-9-6-9-14z" fill="none" stroke="var(--theme-primary, #E8558C)" strokeWidth="1.3" />
+          <text x="343" y="278" textAnchor="middle" fill="var(--theme-accent, #D7A23B)" fontFamily="Fraunces, Palatino, serif" fontSize="13" letterSpacing="1.5">
+            for you
+          </text>
+          <path d="M308 290 H378" stroke="var(--theme-accent, #D7A23B)" strokeWidth="0.8" />
+        </g>
+        <path d="M188 228 L188 412 Q188 446 222 446 L464 446 Q498 446 498 412 L498 228 L343 330 Z" fill={`url(#${id}-paper)`} />
+        <path d="M188 246 L343 338 L188 390 Z" fill="#f6e2c2" />
+        <path d="M498 246 L343 338 L498 390 Z" fill="#e6cb9c" opacity="0.72" />
+        <path d="M214 250 C 270 280, 300 240, 343 310" fill="none" stroke="#fffaf3" strokeWidth="1.6" opacity="0.55" />
+        <path d="M360 260 C 410 300, 450 250, 486 320" fill="none" stroke="#e7cfa4" strokeWidth="1.3" opacity="0.65" />
+        <path d="M220 424 H466" fill="none" stroke="#e7c98a" strokeWidth="1.2" strokeDasharray="3 5" opacity="0.7" />
+        <path d="M230 446 L343 368 L456 446" fill="none" stroke="#edd7ae" strokeWidth="2" />
+        <g clipPath={`url(#${id}-pocket)`}>
+          <rect x="160" y="240" width="46" height="190" fill="#fffaf3" opacity="0.55" className={reduced ? undefined : "still-sheen"} />
+        </g>
+      </g>
+
+      <Rose transform="translate(118 400) scale(1.35)" fill={`url(#${id}-rose)`} live={!reduced} />
+
+      <g filter={`url(#${id}-soft)`}>
+        <rect x="468" y="292" width="196" height="148" rx="12" fill="#efd3a0" />
+        <path d="M468 292 H664 V322 H468 Z" fill="#e4c07e" />
+        <rect x="552" y="292" width="28" height="148" fill={`url(#${id}-ribbon)`} />
+        <rect x="468" y="348" width="196" height="26" fill={`url(#${id}-ribbon)`} />
+        <g>
+          <path d="M566 274 C 512 236, 500 292, 546 306 C 514 318, 530 268, 566 280 Z" fill="color-mix(in srgb, var(--theme-primary, #E8558C) 62%, white)" />
+          <path d="M566 274 C 620 236, 632 292, 586 306 C 618 318, 602 268, 566 280 Z" fill="var(--theme-primary, #E8558C)" />
+          <path d="M552 304 C 536 346, 520 360, 508 378" fill="none" stroke="color-mix(in srgb, var(--theme-primary, #E8558C) 70%, white)" strokeWidth="10" strokeLinecap="round" />
+          <path d="M580 304 C 600 348, 618 356, 634 372" fill="none" stroke="var(--theme-primary, #E8558C)" strokeWidth="10" strokeLinecap="round" />
+          <ellipse cx="566" cy="292" rx="11" ry="9" fill="#fff6fa" />
+        </g>
+        <path d="M488 318 H644" stroke="#fff6e4" strokeWidth="1.4" opacity="0.45" />
+        <path d="M500 410 H650" stroke="#e7c07a" strokeWidth="1.2" opacity="0.5" />
+      </g>
+
+      <g className={reduced ? undefined : "still-balloon"}>
+        <path d="M676 134 C 698 168, 710 198, 656 228" fill="none" stroke="var(--theme-primary, #E8558C)" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M652 78c0-22 14-34 30-18 16-16 30 4 30 18 0 24-30 42-30 42s-30-18-30-42z" fill="var(--theme-primary, #E8558C)" />
+        <path d="M668 70c0-10 6-16 12-8 8-8 14 2 14 10 0 12-14 20-14 20s-12-8-12-22z" fill="#fff7fb" opacity="0.7" />
+        <path d="M676 122 L688 134 L664 134 Z" fill="color-mix(in srgb, var(--theme-primary, #E8558C) 70%, black)" />
+      </g>
+
+      {breaking ? (
+        <g className="gift-burst">
+          <path d="M300 340 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" fill="#f2d48a" />
+          <path d="M390 348 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6 5 -1.6 z" fill="#f8b8ce" />
+          <path d="M343 332 l1.4 4 4 1.4 -4 1.4 -1.4 4 -1.4 -4 -4 -1.4 4 -1.4 z" fill="#fff6d4" />
+        </g>
+      ) : null}
+
+      <g className={breaking ? "letter-seal-break" : reduced ? "" : "letter-seal-shine"}>
+        <circle cx="343" cy="378" r="24" fill={`url(#${id}-wax)`} />
+        <circle cx="343" cy="378" r="17" fill="none" stroke="#fff6d4" strokeWidth="1.2" opacity="0.85" />
+        <path d="M343 389s-7-4.4-7-8.6c0-2.2 1.8-3.8 3.6-3.8 1.2 0 2.2.6 3.4 1.7 1.2-1.1 2.2-1.7 3.4-1.7 1.8 0 3.6 1.6 3.6 3.8 0 4.2-7 8.6-7 8.6z" fill="#fff8e8" />
+      </g>
+    </svg>
+  );
+}
+
+function Sprig({ live }: { live: boolean }) {
+  const sway = live ? "still-sway" : undefined;
+  return (
+    <g>
+      <g className={sway}>
+        <path d="M86 310 C 64 250, 96 170, 140 112" fill="none" stroke="#8d6a96" strokeWidth="3.2" strokeLinecap="round" />
+        <Leaf x={70} y={286} rotate={-58} fill="#c9b4e4" />
+        <Leaf x={92} y={248} rotate={24} fill="#d7c4ee" />
+        <Leaf x={78} y={214} rotate={-18} fill="#b7a0d4" />
+        <Leaf x={112} y={188} rotate={-40} fill="#e4d8f6" />
+        <Leaf x={126} y={148} rotate={18} fill="#cbb8ea" />
+        <Leaf x={146} y={124} rotate={-12} fill="#efe6fb" />
+        <circle cx="148" cy="108" r="6" fill="#f4b4c8" />
+        <circle cx="148" cy="108" r="3" fill="#fff4f6" />
+      </g>
+      <g className={sway} style={live ? { animationDelay: "0.8s", transformOrigin: "80% 80%" } : undefined}>
+        <path d="M620 230 C 668 176, 706 198, 736 146" fill="none" stroke="#7f8fbe" strokeWidth="3" strokeLinecap="round" />
+        <Leaf x={652} y={214} rotate={36} fill="#c5c8ee" />
+        <Leaf x={688} y={186} rotate={-28} fill="#d9d6f4" />
+        <Leaf x={720} y={160} rotate={18} fill="#ece9fb" />
+        <Leaf x={646} y={176} rotate={-50} fill="#b7b4e4" />
+      </g>
+    </g>
+  );
+}
+
+function StillSparkles({ live }: { live: boolean }) {
+  const bits = [
+    { x: 168, y: 92, delay: "0s", fill: "#e8b85a" },
+    { x: 430, y: 64, delay: "0.7s", fill: "#f4b4c8" },
+    { x: 520, y: 150, delay: "1.3s", fill: "#e8b85a" },
+    { x: 250, y: 150, delay: "0.4s", fill: "#d7c4ee" },
+    { x: 700, y: 250, delay: "1.1s", fill: "#f8d7a6" },
+  ];
+  return (
+    <g>
+      {bits.map((bit) => (
+        <g key={`${bit.x}-${bit.y}`} transform={`translate(${bit.x} ${bit.y})`}>
+          <path
+            d="M0 -8 L1.6 -1.6 L8 0 L1.6 1.6 L0 8 L-1.6 1.6 L-8 0 L-1.6 -1.6 Z"
+            fill={bit.fill}
+            className={live ? "still-twinkle" : undefined}
+            style={live ? { animationDelay: bit.delay } : undefined}
+          />
+        </g>
+      ))}
+      {[
+        { x: 200, y: 360, delay: "0s" },
+        { x: 460, y: 120, delay: "1.4s" },
+        { x: 680, y: 340, delay: "0.6s" },
+      ].map((heart) => (
+        <g key={`h-${heart.x}`} transform={`translate(${heart.x} ${heart.y}) scale(0.7)`}>
+          <path
+            d="M0 7C0 7-9-1-9-6-9-10-5-12 0-8 5-12 9-10 9-6 9-1 0 7 0 7Z"
+            fill="var(--theme-primary, #E8558C)"
+            opacity="0.75"
+            className={live ? "still-drift" : undefined}
+            style={live ? { animationDelay: heart.delay } : undefined}
+          />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Leaf({ x, y, rotate, fill }: { x: number; y: number; rotate: number; fill: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rotate})`}>
+      <path d="M0 0 C 22 -34 48 -18 18 16 C 6 10 -6 6 0 0 Z" fill={fill} />
+      <path d="M6 -2 C 14 -16 24 -14 16 6" fill="none" stroke="#fffaf6" strokeWidth="1.2" opacity="0.7" />
+    </g>
+  );
+}
+
+function Rose({ transform, fill, live = false }: { transform: string; fill: string; live?: boolean }) {
+  return (
+    <g transform={transform}>
+      <g className={live ? "still-sway" : undefined} style={live ? { animationDuration: "7.2s", animationDelay: "0.4s" } : undefined}>
+        <ellipse cx="-18" cy="22" rx="28" ry="10" fill="#7f9a62" transform="rotate(-36 -18 22)" />
+        <ellipse cx="22" cy="24" rx="26" ry="9" fill="#a3b87e" transform="rotate(28 22 24)" />
+        <ellipse cx="0" cy="8" rx="42" ry="18" fill={fill} transform="rotate(-34)" opacity="0.85" />
+        <ellipse cx="2" cy="8" rx="40" ry="17" fill={fill} transform="rotate(24)" />
+        <ellipse cx="0" cy="4" rx="34" ry="15" fill="#fff6f8" transform="rotate(86)" opacity="0.72" />
+        <ellipse cx="0" cy="2" rx="28" ry="13" fill={fill} transform="rotate(150)" opacity="0.8" />
+        <ellipse cx="-6" cy="0" rx="16" ry="10" fill="#fff6f8" transform="rotate(-20)" opacity="0.8" />
+        <ellipse cx="7" cy="1" rx="15" ry="9" fill={fill} transform="rotate(30)" opacity="0.75" />
+        <ellipse cx="0" cy="0" rx="12" ry="10" fill="#fff3f5" />
+        <ellipse cx="-4" cy="-3" rx="7" ry="4.5" fill="#ffffff" opacity="0.7" />
+      </g>
+    </g>
+  );
+}
+
+function Bear({ fur, live }: { fur: string; live: boolean }) {
+  return (
+    <g className={live ? "still-bob" : undefined}>
+      <ellipse cx="612" cy="292" rx="78" ry="86" fill={fur} />
+      <ellipse cx="612" cy="310" rx="46" ry="52" fill="#f6d8c4" />
+      <ellipse cx="566" cy="360" rx="30" ry="18" fill="#b87a46" />
+      <ellipse cx="658" cy="358" rx="30" ry="18" fill="#a86b3c" />
+      <ellipse cx="548" cy="168" rx="24" ry="22" fill="#a86b3c" />
+      <ellipse cx="548" cy="170" rx="13" ry="12" fill="#f4cbb4" />
+      <ellipse cx="676" cy="164" rx="24" ry="22" fill="#a86b3c" />
+      <ellipse cx="676" cy="166" rx="13" ry="12" fill="#f4cbb4" />
+      <ellipse cx="612" cy="188" rx="64" ry="58" fill="#c88a56" />
+      <ellipse cx="612" cy="210" rx="38" ry="28" fill="#f7dcc8" />
+      <g className={live ? "still-eye" : undefined}>
+        <ellipse cx="588" cy="184" rx="5.5" ry="6.5" fill="#3a2a24" />
+        <circle cx="590" cy="182" r="1.6" fill="#fffaf3" />
+      </g>
+      <g className={live ? "still-eye" : undefined}>
+        <ellipse cx="636" cy="184" rx="5.5" ry="6.5" fill="#3a2a24" />
+        <circle cx="638" cy="182" r="1.6" fill="#fffaf3" />
+      </g>
+      <path d="M580 184 Q588 188 596 184" fill="none" stroke="#c88a56" strokeWidth="3.4" strokeLinecap="round" className={live ? "still-lid" : undefined} opacity={live ? undefined : 0} />
+      <path d="M628 184 Q636 188 644 184" fill="none" stroke="#c88a56" strokeWidth="3.4" strokeLinecap="round" className={live ? "still-lid" : undefined} opacity={live ? undefined : 0} />
+      <ellipse cx="612" cy="206" rx="7" ry="5" fill="#5c3a32" />
+      <path d="M594 216 Q612 230 630 216" fill="none" stroke="#5c3a32" strokeWidth="2.2" strokeLinecap="round" />
+      <ellipse cx="572" cy="204" rx="10" ry="5" fill="#e89aaa" opacity="0.5" />
+      <ellipse cx="652" cy="204" rx="10" ry="5" fill="#e89aaa" opacity="0.5" />
+      <path d="M548 286 Q520 330 548 352" fill="none" stroke="#c88a56" strokeWidth="22" strokeLinecap="round" />
     </g>
   );
 }

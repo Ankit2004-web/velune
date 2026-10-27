@@ -86,7 +86,7 @@ export function SealedWelcome({
           <SealedAtmosphere reduced={reduced} />
           <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center">
             <GiftHero name={name} themeName={themeName} reduced={reduced} />
-            <div className={`relative mt-1 w-full max-w-3xl ${reduced ? "" : "studio-rise studio-delay-3"}`}>
+            <div className={`relative mt-1 w-full max-w-xl ${reduced ? "" : "studio-rise studio-delay-3"}`}>
               <div className="pointer-events-none absolute left-1/2 top-[62%] h-10 w-[68%] -translate-x-1/2 rounded-[100%] bg-black/25 blur-md" />
               <button
                 type="button"
