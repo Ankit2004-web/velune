@@ -4,6 +4,11 @@ import { securityHeaders } from "./lib/security-headers";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   eslint: { ignoreDuringBuilds: true },
+  experimental: {
+    cpus: 1,
+    webpackMemoryOptimizations: true,
+    memoryBasedWorkersCount: true,
+  },
   async headers() {
     return [
       {

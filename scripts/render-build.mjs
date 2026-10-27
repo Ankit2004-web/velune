@@ -1,16 +1,13 @@
 import { spawnSync } from "node:child_process";
 
-function run(command, args) {
-  const result = spawnSync(command, args, { stdio: "inherit", env: process.env, shell: true });
+function run(command, args, env = process.env) {
+  const result = spawnSync(command, args, { stdio: "inherit", env, shell: true });
   if (result.status !== 0) {
     process.exit(result.status ?? 1);
   }
 }
 
 process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
-if (!process.env.NODE_OPTIONS) {
-  process.env.NODE_OPTIONS = "--max-old-space-size=384";
-}
 
 run("npm", ["ci", "--include=dev", "--ignore-scripts"]);
 run("node", ["scripts/use-postgres-schema.mjs"]);
@@ -21,4 +18,4 @@ if (!process.env.DATABASE_URL) {
 }
 
 run("npx", ["prisma", "generate"]);
-run("npm", ["run", "build"]);
+run("npm", ["run", "build"], { ...process.env, NODE_OPTIONS: "--max-old-space-size=2048" });

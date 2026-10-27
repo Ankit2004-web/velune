@@ -26,8 +26,6 @@ services:
         value: "1"
       - key: NODE_VERSION
         value: "22"
-      - key: NODE_OPTIONS
-        value: "--max-old-space-size=384"
 
 databases:
   - name: velune-db
