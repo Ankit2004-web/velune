@@ -6,12 +6,14 @@ services:
     region: oregon
     branch: main
     autoDeploy: true
-    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
-    startCommand: npx prisma migrate deploy && npx next start --hostname 0.0.0.0 --port $PORT
+    buildCommand: npm ci --include=dev && node scripts/use-postgres-schema.mjs && npx prisma generate && npm run build
+    startCommand: node scripts/use-postgres-schema.mjs && npx prisma db push --skip-generate && npx next start --hostname 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
-        value: file:./dev.db
+        fromDatabase:
+          name: velune-db
+          property: connectionString
       - key: AUTH_SECRET
         sync: false
       - key: GOOGLE_CLIENT_ID
@@ -19,4 +21,11 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: NEXT_PUBLIC_APP_URL
-        sync: false
+        value: https://velune.onrender.com
+
+databases:
+  - name: velune-db
+    databaseName: velune
+    plan: free
+    region: oregon
+    ipAllowList: []
