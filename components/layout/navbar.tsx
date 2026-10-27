@@ -45,7 +45,7 @@ export function Navbar({ variant = "default", tone = "paper" }: { variant?: "def
         ? [...publicLinks, { href: "/dashboard", label: "Dashboard" }]
         : publicLinks
       : defaultLinks;
-  const createHref = signedIn ? "/create" : "/login?next=/create";
+  const createHref = signedIn ? "/create?new=1" : "/login?next=/create";
 
   return (
     <header

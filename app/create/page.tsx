@@ -5,9 +5,9 @@ import { wizardSteps } from "@/config/wizard-steps";
 export default async function CreatePage({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; step?: string; signedin?: string }>;
+  searchParams: Promise<{ id?: string; step?: string; signedin?: string; new?: string }>;
 }) {
-  const { id, step, signedin } = await searchParams;
+  const { id, step, signedin, new: startFresh } = await searchParams;
   const initialStep = wizardSteps.some((item) => item.id === step) ? step : undefined;
   return (
     <PageShell>
@@ -18,7 +18,7 @@ export default async function CreatePage({
           <p className="mt-1 text-sm text-[#6B6280]">Start with their name. Photos, the letter, and gift boxes come next.</p>
         </div>
       ) : null}
-      <CreatorStudio initialId={id} initialStep={initialStep} />
+      <CreatorStudio initialId={startFresh ? undefined : id} initialStep={initialStep} />
     </PageShell>
   );
 }

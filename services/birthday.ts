@@ -36,16 +36,35 @@ export async function listOwned(ownerId: string) {
   });
 }
 
+const ownedInclude = {
+  _count: { select: { views: true, reactions: true } },
+  schedules: { orderBy: { scheduledAt: "desc" as const }, take: 1 },
+};
+
 export async function getOwned(id: string, ownerId: string) {
   const birthday = await prisma.birthday.findUnique({
     where: { id },
-    include: {
-      _count: { select: { views: true, reactions: true } },
-      schedules: { orderBy: { scheduledAt: "desc" }, take: 1 },
-    },
+    include: ownedInclude,
   });
   if (!birthday) throw new NotFoundError("Birthday not found");
-  assertOwner(ownerId, birthday.ownerId);
+  if (birthday.ownerId !== ownerId) {
+    const [actor, recordOwner] = await Promise.all([
+      prisma.user.findUnique({ where: { id: ownerId } }),
+      prisma.user.findUnique({ where: { id: birthday.ownerId } }),
+    ]);
+    if (actor && !actor.isGuest && recordOwner?.isGuest && birthday.status === "DRAFT") {
+      await prisma.userMedia.updateMany({
+        where: { birthdayId: id, ownerId: birthday.ownerId },
+        data: { ownerId },
+      });
+      return prisma.birthday.update({
+        where: { id },
+        data: { ownerId },
+        include: ownedInclude,
+      });
+    }
+    assertOwner(ownerId, birthday.ownerId);
+  }
   return birthday;
 }
 

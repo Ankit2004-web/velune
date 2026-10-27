@@ -26,6 +26,7 @@ export function useBirthdayDraft(initialId?: string) {
         setConfig(current.configuration);
         if (!initialId) {
           const url = new URL(window.location.href);
+          url.searchParams.delete("new");
           url.searchParams.set("id", current.id);
           window.history.replaceState({}, "", url);
         }
