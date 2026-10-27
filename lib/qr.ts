@@ -19,12 +19,6 @@ function rsEncode(data: number[], ecCount: number) {
     const next = [0, ...gen];
     for (let j = 0; j < gen.length; j += 1) next[j] ^= gfMul(gen[j], root);
     gen.splice(0, gen.length, ...next);
-    let r = root;
-    let acc = 0;
-    for (let bit = 0; bit < 8; bit += 1) {
-      if (r & 1) acc ^= 1 << bit;
-      r >>= 1;
-    }
     root = gfMul(root, 2);
   }
 
@@ -152,12 +146,12 @@ function buildGrid(text: string) {
 
 export function qrSvg(text: string, size = 192) {
   const grid = buildGrid(text);
-  const module = size / (SIZE + 8);
+  const cellSize = size / (SIZE + 8);
   const cells = grid
     .flatMap((row, y) =>
       row.map((cell, x) =>
         cell
-          ? `<rect x="${((x + 4) * module).toFixed(2)}" y="${((y + 4) * module).toFixed(2)}" width="${module.toFixed(2)}" height="${module.toFixed(2)}" />`
+          ? `<rect x="${((x + 4) * cellSize).toFixed(2)}" y="${((y + 4) * cellSize).toFixed(2)}" width="${cellSize.toFixed(2)}" height="${cellSize.toFixed(2)}" />`
           : "",
       ),
     )
