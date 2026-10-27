@@ -36,22 +36,23 @@ export async function GET(request: Request) {
       return NextResponse.json({ songs: originals });
     }
     const body = (await response.json()) as { results?: Array<Record<string, unknown>> };
-    const songs: SongHit[] = (body.results ?? [])
-      .map((item) => {
-        const title = typeof item.trackName === "string" ? item.trackName : "";
-        const artist = typeof item.artistName === "string" ? item.artistName : "";
-        const id = typeof item.trackId === "number" ? `song-${item.trackId}` : "";
-        if (!title || !artist || !id) return null;
-        return {
-          id,
-          title: title.slice(0, 160),
-          artist: artist.slice(0, 160),
-          art: appleMediaUrl(item.artworkUrl100, "art"),
-          preview: appleMediaUrl(item.previewUrl, "preview"),
-          source: "song" as const,
-        };
-      })
-      .filter((item): item is SongHit => Boolean(item));
+    const songs: SongHit[] = (body.results ?? []).flatMap((item) => {
+      const title = typeof item.trackName === "string" ? item.trackName : "";
+      const artist = typeof item.artistName === "string" ? item.artistName : "";
+      const id = typeof item.trackId === "number" ? `song-${item.trackId}` : "";
+      if (!title || !artist || !id) return [];
+      const art = appleMediaUrl(item.artworkUrl100, "art");
+      const preview = appleMediaUrl(item.previewUrl, "preview");
+      const song: SongHit = {
+        id,
+        title: title.slice(0, 160),
+        artist: artist.slice(0, 160),
+        source: "song",
+      };
+      if (art) song.art = art;
+      if (preview) song.preview = preview;
+      return [song];
+    });
     return NextResponse.json({ songs: [...originals, ...songs] });
   } catch {
     return NextResponse.json({ songs: originals });
