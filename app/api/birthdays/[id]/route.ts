@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError, toBirthdayDto } from "@/lib/http";
-import { getOrCreateGuest } from "@/lib/session";
+import { AuthorizationError } from "@/lib/permissions";
+import { getOrCreateGuest, getSessionUser } from "@/lib/session";
 import { birthdayConfigSchema } from "@/lib/validation/birthday-config";
 import { archiveOwned, getOwned, updateOwned } from "@/services/birthday";
 
@@ -12,7 +13,8 @@ const patchSchema = z.object({
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const user = await getOrCreateGuest();
+    const user = await getSessionUser();
+    if (!user) throw new AuthorizationError("Sign in to open this preview");
     const birthday = await getOwned(id, user.id);
     return NextResponse.json({ birthday: toBirthdayDto(birthday) });
   } catch (error) {

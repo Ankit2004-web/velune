@@ -47,6 +47,12 @@ export function Navbar({ variant = "default", tone = "paper" }: { variant?: "def
       : defaultLinks;
   const createHref = signedIn ? "/create?new=1" : "/login?next=/create";
 
+  function signOut() {
+    return api.signOut().then(() => {
+      window.location.assign("/");
+    });
+  }
+
   return (
     <header
       className={
@@ -97,9 +103,13 @@ export function Navbar({ variant = "default", tone = "paper" }: { variant?: "def
           {signedIn ? (
             <>
               <span className={night ? "hidden max-w-40 truncate text-sm text-[#C9BDD7] sm:inline" : "hidden max-w-40 truncate text-sm text-violet-900 sm:inline"}>{user?.email}</span>
-              <Link href="/api/auth/signout" className={night ? "hidden text-sm font-semibold text-[#FFF1D4] sm:inline" : "hidden text-sm font-semibold text-violet-900 sm:inline"}>
+              <button
+                type="button"
+                className={night ? "hidden text-sm font-semibold text-[#FFF1D4] sm:inline" : "hidden text-sm font-semibold text-violet-900 sm:inline"}
+                onClick={() => void signOut()}
+              >
                 {t("en", "signOut")}
-              </Link>
+              </button>
             </>
           ) : (
             <Link
@@ -180,7 +190,9 @@ export function Navbar({ variant = "default", tone = "paper" }: { variant?: "def
               </Link>
             ) : null}
             {signedIn ? (
-              <Link href="/api/auth/signout">{t("en", "signOut")}</Link>
+              <button type="button" className="text-left" onClick={() => void signOut()}>
+                {t("en", "signOut")}
+              </button>
             ) : (
               <Link href="/login" onClick={() => setOpen(false)}>
                 {t("en", "signIn")}

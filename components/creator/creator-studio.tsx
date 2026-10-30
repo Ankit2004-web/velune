@@ -24,6 +24,7 @@ import { listReadyThemes } from "@/lib/theme/resolver";
 import { getThemeBySlug } from "@/config/themes/registry";
 import { ProLaunchPanel } from "@/components/creator/pro-launch-panel";
 import { LivePreview } from "@/components/creator/live-preview";
+import { rememberPreview } from "@/lib/preview-handoff";
 import { SendGift } from "@/components/creator/send-gift";
 import { SongSearch } from "@/components/creator/song-search";
 import { assertEntitlements } from "@/lib/entitlements";
@@ -176,6 +177,7 @@ export function CreatorStudio({ initialId, initialStep }: { initialId?: string; 
       const saved = await saveOntoCurrentAccount();
       const result = await api.publishBirthday(saved.id, config.privacy.passcodeEnabled ? passcode : undefined);
       push("Published", "success");
+      rememberPreview({ ...result.birthday, configuration: config, recipientName: config.recipient.name, themeId: config.themeId });
       router.push(`/create/preview?id=${result.birthday.id}`);
     } catch (publishError) {
       push(publishError instanceof Error ? publishError.message : "Publish failed", "error");
@@ -1420,7 +1422,18 @@ export function CreatorStudio({ initialId, initialStep }: { initialId?: string; 
               Walk through the gift as they will. After publish you get a WhatsApp link and a QR you can hide in a real box.
             </p>
             {birthday ? (
-              <a className="inline-block font-semibold text-primary" href={`/create/preview?id=${birthday.id}`}>
+              <a
+                className="inline-block font-semibold text-primary"
+                href={`/create/preview?id=${birthday.id}`}
+                onClick={() =>
+                  rememberPreview({
+                    ...birthday,
+                    configuration: config,
+                    recipientName: config.recipient.name,
+                    themeId: config.themeId,
+                  })
+                }
+              >
                 Open full experience preview
               </a>
             ) : null}

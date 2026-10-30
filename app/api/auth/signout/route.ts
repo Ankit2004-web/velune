@@ -13,6 +13,8 @@ export async function POST() {
 }
 
 export async function GET(request: Request) {
-  await clearSession();
+  const purpose = request.headers.get("purpose") || request.headers.get("sec-purpose");
+  const prefetch = request.headers.get("next-router-prefetch") === "1" || purpose === "prefetch";
+  if (!prefetch) await clearSession();
   return NextResponse.redirect(`${requestAppUrl(request)}/`);
 }

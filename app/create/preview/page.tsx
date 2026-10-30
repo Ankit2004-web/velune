@@ -4,11 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { ExperiencePlayer } from "@/components/birthday/experience-player";
-import { PageShell } from "@/components/layout/page-shell";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { api, type BirthdayDto } from "@/lib/api-client";
-import { ShareKit } from "@/components/share/share-kit";
+import { readPreview } from "@/lib/preview-handoff";
 
 function PreviewInner() {
   const params = useSearchParams();
@@ -18,83 +15,70 @@ function PreviewInner() {
 
   useEffect(() => {
     if (!id) return;
+    const cached = readPreview(id);
+    if (cached) setBirthday(cached);
     void api
       .getBirthday(id)
-      .then((result) => setBirthday(result.birthday))
-      .catch((loadError: unknown) => setError(loadError instanceof Error ? loadError.message : "Could not load preview"));
+      .then((result) => {
+        setBirthday(result.birthday);
+        setError(null);
+      })
+      .catch((loadError: unknown) => {
+        if (cached) return;
+        setError(loadError instanceof Error ? loadError.message : "Could not load preview");
+      });
   }, [id]);
 
   if (!id) {
     return (
-      <PageShell>
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#100817] p-6 text-center text-white">
         <p>Open preview from the studio after a draft is created.</p>
-        <Link href="/create">
-          <Button className="mt-4">Back to studio</Button>
+        <Link href="/create" className="mt-4 font-semibold text-[#F3A0C2]">
+          Back to studio
         </Link>
-      </PageShell>
+      </div>
+    );
+  }
+
+  if (!birthday) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#100817] p-6 text-center text-white">
+        <p>{error ? "Open preview from the studio so you can walk through the gift." : "Loading preview…"}</p>
+        <Link href={`/create?id=${id}`} className="mt-4 font-semibold text-[#F3A0C2]">
+          Back to edit
+        </Link>
+      </div>
     );
   }
 
   return (
-    <PageShell>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-4xl text-violet-900">Preview</h1>
-        <div className="flex gap-2">
-          <Link href={`/create?id=${id}`}>
-            <Button variant="secondary">Back to edit</Button>
-          </Link>
-          {birthday?.status === "PUBLISHED" ? (
-            <Link href={birthday.sharePath}>
-              <Button data-testid="open-share-link">Open share link</Button>
-            </Link>
-          ) : null}
-        </div>
-      </div>
-      {error ? <p className="text-danger">{error}</p> : null}
-      {birthday ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#8A7CA8]">Mobile</p>
-            <div className="mx-auto mt-4 max-w-sm">
-              <ExperiencePlayer
-                slug={birthday.slug}
-                initial={{
-                  locked: false,
-                  recipientName: birthday.recipientName,
-                  themeId: birthday.themeId,
-                  configuration: birthday.configuration,
-                }}
-              />
-            </div>
-          </Card>
-          <Card>
-            {birthday.status === "PUBLISHED" || birthday.status === "SCHEDULED" ? (
-              <ShareKit
-                sharePath={birthday.sharePath}
-                birthdayId={birthday.id}
-                recipientName={birthday.recipientName}
-                passcodeEnabled={birthday.passcodeEnabled}
-              />
-            ) : (
-              <>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#8A7CA8]">Preview only</p>
-                <p className="mt-3 text-sm text-[#6B6280]">
-                  This is the recipient walk-through. Publish from the studio to get the WhatsApp link and QR.
-                </p>
-              </>
-            )}
-          </Card>
-        </div>
-      ) : (
-        <p>Loading preview…</p>
-      )}
-    </PageShell>
+    <div className="min-h-dvh bg-[#100817] p-3 sm:p-4 md:p-5">
+      <Link
+        href={`/create?id=${id}`}
+        className="fixed bottom-4 right-4 z-50 inline-flex h-11 items-center rounded-full bg-white/95 px-4 text-sm font-semibold text-[#2B1559] shadow-[0_12px_24px_-16px_rgba(0,0,0,0.8)]"
+      >
+        Back to edit
+      </Link>
+      <ExperiencePlayer
+        slug={birthday.slug}
+        initial={{
+          locked: false,
+          recipientName: birthday.recipientName,
+          themeId: birthday.themeId,
+          configuration: birthday.configuration,
+        }}
+      />
+    </div>
   );
 }
 
 export default function PreviewPage() {
   return (
-    <Suspense fallback={<PageShell>Loading preview…</PageShell>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-dvh items-center justify-center bg-[#100817] text-white">Loading preview…</div>
+      }
+    >
       <PreviewInner />
     </Suspense>
   );
