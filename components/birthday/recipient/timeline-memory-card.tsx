@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MemoryFallback } from "@/components/birthday/recipient/memory-fallback";
+import { memoryPhotoSources } from "@/lib/memory-media";
 import type { BirthdayConfig } from "@/lib/validation/birthday-config";
 
 export type TimelineMemory = BirthdayConfig["memories"][number];
@@ -17,8 +18,9 @@ export function TimelineMemoryCard({
   reduced: boolean;
   onOpen: (memory: TimelineMemory, trigger: HTMLButtonElement) => void;
 }) {
-  const [failed, setFailed] = useState(false);
-  const photo = memory.kind !== "video" && memory.url && !failed ? memory.url : memory.posterUrl && !failed ? memory.posterUrl : "";
+  const sources = memoryPhotoSources(memory);
+  const [attempt, setAttempt] = useState(0);
+  const photo = sources[attempt] || "";
   const label = [memory.date, memory.title].filter(Boolean).join(", ") || "Memory";
 
   return (
@@ -34,9 +36,9 @@ export function TimelineMemoryCard({
           <img
             src={photo}
             alt={memory.title || memory.caption || "Memory photo"}
-            className="h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
             loading={index > 1 ? "lazy" : "eager"}
-            onError={() => setFailed(true)}
+            onError={() => setAttempt((current) => current + 1)}
           />
         ) : (
           <MemoryFallback variant={index} idPrefix={`card-${memory.id}`} />

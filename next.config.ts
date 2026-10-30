@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      afterFiles: [
+        { source: "/uploads/:owner/:file", destination: "/api/media/file/:file" },
+      ],
+    };
+  },
   webpack: (config, { dev }) => {
     if (!dev) {
       config.parallelism = 1;

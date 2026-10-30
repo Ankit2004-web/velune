@@ -562,15 +562,19 @@ export function CreatorStudio({ initialId, initialStep }: { initialId?: string; 
                     <article key={memory.id} className="overflow-hidden rounded-[24px] border border-[#E4D8F2]">
                       <div className="aspect-[4/3] bg-[#10091F]">
                         {memory.kind === "video" ? (
-                          memory.posterUrl ? (
+                          memory.posterUrl || memory.mediaId ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={memory.posterUrl} alt="" className="h-full w-full object-cover" />
+                            <img
+                              src={memory.mediaId ? `/api/media/file/${memory.mediaId}-poster` : memory.posterUrl}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
                           ) : (
                             <div className="flex h-full items-center justify-center text-sm text-[#FFF1D4]">Video</div>
                           )
-                        ) : memory.url ? (
+                        ) : memory.url || memory.mediaId ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={memory.url} alt="" className="h-full w-full object-cover" />
+                          <img src={memory.mediaId ? `/api/media/file/${memory.mediaId}` : memory.url} alt="" className="h-full w-full object-cover" />
                         ) : null}
                       </div>
                       <div className="space-y-3 p-4">

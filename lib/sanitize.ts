@@ -12,9 +12,13 @@ export function sanitizePublicConfig(config: BirthdayConfig): BirthdayConfig {
       title: memory.title,
       caption: memory.caption,
       date: memory.date,
-      url: memory.url,
+      mediaId: memory.mediaId,
+      url: memory.mediaId ? `/api/media/file/${memory.mediaId}` : memory.url,
       kind: memory.kind,
-      posterUrl: memory.posterUrl,
+      posterUrl:
+        memory.kind === "video" && memory.mediaId
+          ? `/api/media/file/${memory.mediaId}-poster`
+          : memory.posterUrl,
     })),
     gifts: config.gifts.map((gift) => ({
       id: gift.id,

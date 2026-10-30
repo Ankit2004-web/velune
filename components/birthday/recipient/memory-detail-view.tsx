@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { MemoryFallback } from "@/components/birthday/recipient/memory-fallback";
+import { memoryPhotoSources, memoryPlaybackSources } from "@/lib/memory-media";
 import type { TimelineMemory } from "@/components/birthday/recipient/timeline-memory-card";
 
 export function MemoryDetailView({
@@ -17,8 +18,13 @@ export function MemoryDetailView({
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [failed, setFailed] = useState(false);
-  const photo = memory.kind !== "video" && memory.url && !failed ? memory.url : "";
+  const photos = memoryPhotoSources(memory);
+  const videos = memoryPlaybackSources(memory);
+  const [photoAttempt, setPhotoAttempt] = useState(0);
+  const [videoAttempt, setVideoAttempt] = useState(0);
+  const photo = memory.kind === "video" ? "" : photos[photoAttempt] || "";
+  const videoSrc = videos[videoAttempt] || "";
+  const poster = photos[0] || memory.posterUrl;
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -79,11 +85,11 @@ export function MemoryDetailView({
           </button>
         </div>
         <div className="overflow-hidden rounded-[22px] bg-[#140826]">
-          {memory.kind === "video" && memory.url && !failed ? (
-            <video className="max-h-[52vh] w-full bg-black" src={memory.url} poster={memory.posterUrl} controls playsInline onError={() => setFailed(true)} />
+          {memory.kind === "video" && videoSrc ? (
+            <video className="max-h-[52vh] w-full bg-black" src={videoSrc} poster={poster} controls playsInline onError={() => setVideoAttempt((current) => current + 1)} />
           ) : photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={memory.title || memory.caption || "Memory photo"} className="max-h-[52vh] w-full object-contain" onError={() => setFailed(true)} />
+            <img src={photo} alt={memory.title || memory.caption || "Memory photo"} className="max-h-[52vh] w-full object-contain" onError={() => setPhotoAttempt((current) => current + 1)} />
           ) : (
             <div className="aspect-[16/10]">
               <MemoryFallback variant={index} idPrefix={`detail-${memory.id}`} />

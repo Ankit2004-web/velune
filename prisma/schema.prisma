@@ -103,14 +103,16 @@ model Contribution {
 }
 
 model UserMedia {
-  id         String    @id @default(cuid())
-  ownerId    String
-  owner      User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  birthdayId String?
-  birthday   Birthday? @relation(fields: [birthdayId], references: [id], onDelete: SetNull)
-  mediaType  String
-  url        String
-  createdAt  DateTime  @default(now())
+  id          String    @id @default(cuid())
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  birthdayId  String?
+  birthday    Birthday? @relation(fields: [birthdayId], references: [id], onDelete: SetNull)
+  mediaType   String
+  url         String
+  contentType String?
+  data        Bytes?
+  createdAt   DateTime  @default(now())
 }
 
 model Reaction {
