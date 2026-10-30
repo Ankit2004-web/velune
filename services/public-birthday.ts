@@ -70,7 +70,7 @@ export async function loadPublicBirthday(slug: string): Promise<PublicBirthdaySt
     };
   }
 
-  if (birthday.status !== "PUBLISHED") return null;
+  if (birthday.status !== "PUBLISHED" && birthday.status !== "DRAFT") return null;
 
   const published = parseConfig(birthday.configuration);
   const opensAt = birthdayUnlockAt(published.recipient.birthDate, published.schedule.timezone);

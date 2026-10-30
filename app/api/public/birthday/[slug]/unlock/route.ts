@@ -35,7 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     if (birthday.status === "SCHEDULED") {
       return NextResponse.json({ error: "This birthday is not live yet" }, { status: 403 });
     }
-    if (birthday.status !== "PUBLISHED") {
+    if (birthday.status !== "PUBLISHED" && birthday.status !== "DRAFT") {
       return NextResponse.json({ error: "Birthday not found" }, { status: 404 });
     }
 

@@ -61,7 +61,7 @@ export function SendGift({
           <p className="mt-2 text-sm leading-relaxed text-[#6B6280]">
             {published
               ? "This link is open. Send it when you want the night to begin."
-              : "Publish now, and this same link opens the night."}
+              : "This link already opens their page. Publish when you want it marked as sent."}
           </p>
         </div>
         <div className="space-y-1.5">

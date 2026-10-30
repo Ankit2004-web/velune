@@ -25,7 +25,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     }
 
     const birthday = await prisma.birthday.findUnique({ where: { slug } });
-    if (!birthday || birthday.status !== "PUBLISHED") {
+    if (!birthday || (birthday.status !== "PUBLISHED" && birthday.status !== "DRAFT")) {
       return NextResponse.json({ error: "Birthday not found" }, { status: 404 });
     }
 
