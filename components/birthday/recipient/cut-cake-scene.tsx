@@ -107,12 +107,12 @@ export function CutCakeScene({
         </>
       }
     >
-      <div className="cake-cluster cake-cluster-cut">
-      <div className="cake-group cake-group-cut">
-      <BirthdayBanner className="cake-banner-cut absolute left-1/2 top-[2%] z-[1] -translate-x-1/2 -translate-y-[70%]" />
-      <DessertTable className="cake-support cake-support-cut" />
-      <div className="cake-contact cake-contact-cut" aria-hidden="true" />
-      <div className="relative z-10 mx-auto aspect-square w-[61%]">
+      <div className="cake-cluster">
+      <div className="cake-group">
+      <BirthdayBanner className="cake-banner absolute left-1/2 top-[6%] z-[1] -translate-x-1/2 -translate-y-1/2" />
+      <DessertTable className="cake-support" />
+      <div className="cake-contact" aria-hidden="true" />
+      <div className="relative z-10 mx-auto aspect-square w-[72%]">
         {catalog ? (
           <ChosenCake framed image={catalog.anime} alt={catalog.alt} cut={opened || cut} cutting={phase === "cutting" && !reduced} reduced={reduced} />
         ) : (

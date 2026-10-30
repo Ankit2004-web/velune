@@ -88,6 +88,20 @@ function paintSponge(context: CanvasRenderingContext2D, width: number, height: n
   context.stroke();
 }
 
+function seatInSquare(canvas: HTMLCanvasElement, source: HTMLCanvasElement) {
+  const placed = source as HTMLCanvasElement & { placeX?: number; placeY?: number; placeW?: number; placeH?: number };
+  if (!placed.placeW || !placed.placeH) return;
+  const snapshot = document.createElement("canvas");
+  snapshot.width = canvas.width;
+  snapshot.height = canvas.height;
+  snapshot.getContext("2d")?.drawImage(canvas, 0, 0);
+  canvas.width = placed.placeW;
+  canvas.height = placed.placeH;
+  const context = canvas.getContext("2d");
+  context?.clearRect(0, 0, canvas.width, canvas.height);
+  context?.drawImage(snapshot, placed.placeX ?? 0, placed.placeY ?? 0);
+}
+
 function paintCake(source: HTMLCanvasElement, cake: HTMLCanvasElement, piece: HTMLCanvasElement | null, cut: boolean) {
   const width = source.width;
   const height = source.height;
@@ -200,6 +214,8 @@ export function ChosenCake({
     const cake = cakeRef.current;
     if (!source || !cake || ready === 0) return;
     paintCake(source, cake, pieceRef.current, cut);
+    seatInSquare(cake, source);
+    if (pieceRef.current) seatInSquare(pieceRef.current, source);
   }, [ready, cut]);
 
   const canvas = (

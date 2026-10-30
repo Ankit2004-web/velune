@@ -730,25 +730,16 @@ body {
 .cake-cluster {
   position: absolute;
   right: 0.5rem;
-  bottom: 0.25rem;
   left: 0.5rem;
-  top: 4.25rem;
+  top: 6.5rem;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-}
-
-.cake-cluster-cut {
-  top: 5.5rem;
 }
 
 .cake-group {
   position: relative;
   width: min(78%, 34rem, calc(100dvh - 13rem));
-}
-
-.cake-group-cut {
-  width: min(78%, 34rem, calc(100dvh - 14rem));
 }
 
 .cake-support {
@@ -758,10 +749,6 @@ body {
   width: 118%;
   top: 78%;
   translate: -50% -21.8%;
-}
-
-.cake-support-cut {
-  top: 80%;
 }
 
 .cake-contact {
@@ -781,20 +768,11 @@ body {
   filter: blur(2px);
 }
 
-.cake-contact-cut {
-  top: 84%;
-  width: 40%;
-}
-
 @media (min-width: 640px) {
   .cake-cluster {
     right: 1rem;
     left: 1rem;
-    top: 5.25rem;
-  }
-
-  .cake-cluster-cut {
-    top: 6.5rem;
+    top: 7.25rem;
   }
 }
 
@@ -818,22 +796,15 @@ body {
     line-height: 1;
   }
 
-  .cake-cluster,
-  .cake-cluster-cut {
+  .cake-cluster {
     top: 2.7rem;
   }
 
-  .cake-cluster-cut {
-    top: 3.4rem;
-  }
-
-  .cake-group,
-  .cake-group-cut {
+  .cake-group {
     width: min(64%, 22rem, calc(100dvh - 9rem));
   }
 
-  .cake-banner-blow,
-  .cake-banner-cut {
+  .cake-banner {
     top: 0 !important;
     translate: -50% -8% !important;
   }

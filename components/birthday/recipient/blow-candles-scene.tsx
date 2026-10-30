@@ -37,7 +37,7 @@ function copyFor(phase: string) {
     };
   }
   return {
-    heading: "Blow the candles",
+    heading: "Ready to make your wish?",
     body: "Close your eyes, make a wish, and blow out the candles.",
   };
 }
@@ -182,13 +182,10 @@ export function BlowCandlesScene({
     >
       <div className="cake-cluster">
       <div className="cake-group">
-      <BirthdayBanner className="cake-banner-blow absolute left-1/2 top-[6%] z-[1] -translate-x-1/2 -translate-y-1/2" />
+      <BirthdayBanner className="cake-banner absolute left-1/2 top-[6%] z-[1] -translate-x-1/2 -translate-y-1/2" />
       <DessertTable className="cake-support" />
       <div className="cake-contact" aria-hidden="true" />
-      <div
-        className="relative z-10 mx-auto aspect-square w-[72%]"
-        style={{ maskImage: "linear-gradient(to bottom, #000 93%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 93%, transparent 100%)" }}
-      >
+      <div className="relative z-10 mx-auto aspect-square w-[72%]">
         <CakeStage
           grounded
           image={catalog?.anime}

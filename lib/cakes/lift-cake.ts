@@ -197,9 +197,18 @@ export function liftCake(image: HTMLImageElement, options?: { crop?: boolean }) 
   maxY = Math.min(height - 1, maxY + pad);
   const cropWidth = maxX - minX + 1;
   const cropHeight = maxY - minY + 1;
-  const cropped = document.createElement("canvas");
+  const cropped = document.createElement("canvas") as HTMLCanvasElement & {
+    placeX?: number;
+    placeY?: number;
+    placeW?: number;
+    placeH?: number;
+  };
   cropped.width = cropWidth;
   cropped.height = cropHeight;
+  cropped.placeX = minX;
+  cropped.placeY = minY;
+  cropped.placeW = width;
+  cropped.placeH = height;
   cropped.getContext("2d")?.drawImage(canvas, minX, minY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
   return cropped;
 }
